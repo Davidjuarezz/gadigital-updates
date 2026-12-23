@@ -274,7 +274,7 @@ const dbSaveFinanzasMerge = function (prev, now) {
   _db.ref("gadigital/appdata/finanzas").transaction(function (cur) {
     cur = cur || {};
     var res = Object.assign({}, cur);
-    ["cuentas", "movimientos", "cierres"].forEach(function (k) {
+    ["cuentas", "movimientos", "cierres", "gastos", "cierresGanancia", "parametros"].forEach(function (k) {
       res[k] = mergeById(cur[k], prev && prev[k], now && now[k]);
     });
     return dbClean(res);
@@ -2293,12 +2293,12 @@ function NewOrderModal({
       }
     }, "Cuenta destino de la reserva ", /*#__PURE__*/React.createElement("span", {
       style: {
-        color: "#64748b",
+        color: "#94a3b8",
         fontWeight: 400,
         textTransform: "none",
         fontSize: 10
       }
-    }, "(opcional)")), /*#__PURE__*/React.createElement("div", {
+    }, "(si no la sabés, la ponés después en Cobros)")), /*#__PURE__*/React.createElement("div", {
       style: {
         display: "flex",
         gap: 6,
@@ -2379,54 +2379,7 @@ function NewOrderModal({
       setPriceUSD(true);
       setPrice(v);
     }
-  }))), function () {
-    var moneda2 = priceUSD ? "USD" : "ARS";
-    var cuentas2 = (finanzas.cuentas || []).filter(function (c) {
-      return c.moneda === moneda2 || c.moneda === "AMBAS";
-    });
-    return reserva && parseFloat(reserva) > 0 && cuentas2.length > 0 ? /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginBottom: 10
-      }
-    }, /*#__PURE__*/React.createElement("label", {
-      style: {
-        ...lbl,
-        marginBottom: 6,
-        display: "block"
-      }
-    }, "Cuenta destino de la reserva ", /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#64748b",
-        fontWeight: 400,
-        textTransform: "none",
-        fontSize: 10
-      }
-    }, "(opcional)")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 6,
-        flexWrap: "wrap"
-      }
-    }, cuentas2.map(function (c) {
-      return /*#__PURE__*/React.createElement("button", {
-        key: c.id,
-        onClick: function () {
-          setCuentaReservaId(cuentaReservaId === c.id ? "" : c.id);
-        },
-        style: {
-          padding: "5px 12px",
-          borderRadius: 8,
-          cursor: "pointer",
-          fontFamily: "'Sora',sans-serif",
-          fontSize: 11,
-          fontWeight: 700,
-          background: cuentaReservaId === c.id ? "#6366f1" : "#1e2235",
-          border: cuentaReservaId === c.id ? "1px solid #6366f1" : "1px solid #2a2d3e",
-          color: cuentaReservaId === c.id ? "#fff" : "#94a3b8"
-        }
-      }, "🏦 ", c.nombre);
-    }))) : null;
-  }(), /*#__PURE__*/React.createElement("div", {
+  }))), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 10
     }
@@ -2802,7 +2755,7 @@ function EditItemModal({
   const [photoUrl, setPhotoUrl] = useState(item.photoUrl || "");
   const [nota, setNota] = useState(item.nota || "");
   const [cantidad, setCantidad] = useState(item.cantidad || 1);
-  const [cuentaReservaId, setCuentaReservaId] = useState(item.cuentaReservaId || "");
+  const [sinFlete, setSinFlete] = useState(!!item.sinFlete);
   const CurrencyToggle = ({
     isUSD,
     onToggle
@@ -2843,7 +2796,7 @@ function EditItemModal({
       peso: peso !== "" ? parseFloat(peso) : null,
       photoUrl: photoUrl.trim(),
       nota: nota.trim() || null,
-      cuentaReservaId: cuentaReservaId || null
+      sinFlete: sinFlete || null
     });
   };
   return /*#__PURE__*/React.createElement(Modal, {
@@ -3040,7 +2993,22 @@ function EditItemModal({
       fontWeight: 600,
       marginBottom: 12
     }
-  }, "La cantidad solo cambia el contador: el precio, costo y peso son los totales del producto y no se modifican."), /*#__PURE__*/React.createElement("div", {
+  }, "La cantidad solo cambia el contador: el precio, costo y peso son los totales del producto y no se modifican."), /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontFamily: "'Sora',sans-serif",
+      fontSize: 12,
+      color: "#e2e8f0",
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      cursor: "pointer",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: sinFlete,
+    onChange: e => setSinFlete(e.target.checked)
+  }), "Lo trae Norman, sin costo de flete"), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 12
     }
@@ -3051,55 +3019,7 @@ function EditItemModal({
     value: nota,
     onChange: e => setNota(e.target.value),
     placeholder: "Ej: Talle M, entregar el viernes..."
-  })), function () {
-    var reservaVal = priceUSD ? reserva || 0 : reserva || 0;
-    var moneda2 = priceUSD ? "USD" : "ARS";
-    var cuentas2 = (finanzas.cuentas || []).filter(function (c) {
-      return c.moneda === moneda2 || c.moneda === "AMBAS";
-    });
-    return cuentas2.length > 0 ? /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginBottom: 12
-      }
-    }, /*#__PURE__*/React.createElement("label", {
-      style: {
-        ...lbl,
-        marginBottom: 6,
-        display: "block"
-      }
-    }, "Cuenta destino de la reserva ", /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#64748b",
-        fontWeight: 400,
-        textTransform: "none",
-        fontSize: 10
-      }
-    }, "(opcional)")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 6,
-        flexWrap: "wrap"
-      }
-    }, cuentas2.map(function (c) {
-      return /*#__PURE__*/React.createElement("button", {
-        key: c.id,
-        onClick: function () {
-          setCuentaReservaId(cuentaReservaId === c.id ? "" : c.id);
-        },
-        style: {
-          padding: "5px 12px",
-          borderRadius: 8,
-          cursor: "pointer",
-          fontFamily: "'Sora',sans-serif",
-          fontSize: 11,
-          fontWeight: 700,
-          background: cuentaReservaId === c.id ? "#6366f1" : "#1e2235",
-          border: cuentaReservaId === c.id ? "1px solid #6366f1" : "1px solid #2a2d3e",
-          color: cuentaReservaId === c.id ? "#fff" : "#94a3b8"
-        }
-      }, "🏦 ", c.nombre);
-    }))) : null;
-  }(), /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 20
     }
@@ -3426,6 +3346,8 @@ function AddItemToOrderModal({
 function ClientDetail({
   client,
   orders = [],
+  notify,
+  onPago,
   onBack,
   onAddOrder,
   onUpdateOrder,
@@ -3489,7 +3411,8 @@ function ClientDetail({
     if (!order) return;
     const updatedItems = [...order.items, {
       ...newItem,
-      id: uid()
+      id: uid(),
+      fechaVenta: today()
     }];
     const tp = updatedItems.reduce((a, i) => a + (i.price || 0), 0);
     const tr = updatedItems.reduce((a, i) => a + (i.reserva || 0), 0);
@@ -3547,7 +3470,8 @@ function ClientDetail({
     if (!order) return;
     const updatedItems = order.items.map(i => i.id === itemId ? {
       ...i,
-      entregado: !i.entregado
+      entregado: !i.entregado,
+      fechaEntrega: i.entregado ? null : today()
     } : i);
     const tp = updatedItems.reduce((a, i) => a + (i.price || 0), 0);
     const tr = updatedItems.reduce((a, i) => a + (i.reserva || 0), 0);
@@ -3559,19 +3483,7 @@ function ClientDetail({
       totalSaldo: ts
     });
   };
-  const togglePagado = (orderId, itemId) => {
-    const order = orders.find(o => o.id === orderId);
-    if (!order) return;
-    const updatedItems = order.items.map(i => i.id === itemId ? {
-      ...i,
-      pagado: !i.pagado
-    } : i);
-    onUpdateOrder(orderId, {
-      items: updatedItems,
-      totalSaldo: updatedItems.reduce((a, i) => a + (i.pagado ? 0 : i.price - i.reserva), 0),
-      totalReserva: updatedItems.reduce((a, i) => a + i.reserva, 0)
-    });
-  };
+  const togglePagado = (orderId, itemId) => onPago(orderId, itemId);
   const toggleLlegado = (orderId, itemId) => {
     const order = orders.find(o => o.id === orderId);
     if (!order) return;
@@ -4863,7 +4775,7 @@ const USD_POR_KG = parseFloat(getConfig().USD_POR_KG) || 40;
 const ARS_TO_USD = parseFloat(getConfig().ARS_TO_USD) || 1550;
 const _appStart = Date.now();
 // Número de versión de ESTE código. Se sube en 1 con cada actualización que se publica.
-const APP_BUILD = 1;
+const APP_BUILD = 6;
 
 // ─── BÚSQUEDA TOLERANTE ──────────────────────────────────────────────────────
 // Ignora mayúsculas, acentos, signos y caracteres especiales, espacios de más
@@ -5097,7 +5009,7 @@ function PlanillaView({
   const rows = clients.flatMap(client => {
     const cOrders = orders.filter(o => o.clientId === client.id && o.status !== "cancelado");
     return cOrders.flatMap(order => order.items.map(item => {
-      const costoEnvio = item.peso != null ? item.peso * USD_POR_KG : null;
+      const costoEnvio = item.sinFlete ? 0 : item.peso != null ? item.peso * USD_POR_KG : null;
       const costoTotal = item.costo != null || costoEnvio != null ? (item.costo || 0) + (costoEnvio || 0) : null;
       // Precio en USD — igual que el Excel: USD directo o ARS/1550
       const priceInUSD = item.priceUSD != null ? item.priceUSD : (item.price || 0) / ARS_TO_USD;
@@ -5256,7 +5168,7 @@ function PlanillaView({
             var prUSD = item.priceUSD != null ? item.priceUSD : (item.price || 0) / ARS_TO_USD;
             var resUSD = item.reservaUSD != null ? item.reservaUSD : (item.reserva || 0) / ARS_TO_USD;
             var salUSD = item.pagado ? 0 : Math.max(0, prUSD - resUSD);
-            var envUSD = item.peso != null ? +(item.peso * USD_POR_KG).toFixed(2) : null;
+            var envUSD = item.sinFlete ? 0 : item.peso != null ? +(item.peso * USD_POR_KG).toFixed(2) : null;
             var gan = item.costo != null ? +(prUSD - item.costo - (envUSD || 0)).toFixed(2) : null;
             var estado = item.pagado ? "Pagado" : [item.llegado ? "ARG" : "", item.enMiami ? "Miami" : "", item.pedidoOnline ? "Online" : "", item.enBarco ? "Barco" : ""].filter(Boolean).join(" / ") || "Pendiente";
             allItems.push([wrap(client.name), wrap(item.desc), wrap(order.date || ""), item.priceUSD == null ? item.price || 0 : "", item.priceUSD != null ? item.priceUSD : prUSD.toFixed(2), item.reservaUSD == null ? item.reserva || 0 : "", item.reservaUSD != null ? item.reservaUSD : resUSD.toFixed(2), salUSD.toFixed(2), item.costo != null ? item.costo : "", item.peso != null ? item.peso : "", envUSD != null ? envUSD : "", gan != null ? gan : "", estado].join(","));
@@ -6272,7 +6184,7 @@ function NumerosView({
           reservaUSD: item.reservaUSD != null ? item.reservaUSD : null,
           costo: item.costo != null ? item.costo : null,
           peso: item.peso != null ? item.peso : null,
-          envio: item.peso != null ? item.peso * USD_POR_KG : null,
+          envio: item.sinFlete ? 0 : item.peso != null ? item.peso * USD_POR_KG : null,
           pagado: !!item.pagado,
           llegado: !!item.llegado,
           enMiami: !!item.enMiami,
@@ -6496,7 +6408,8 @@ function CuentaCorriente({
           montoRestante -= saldoItem;
           return {
             ...item,
-            pagado: true
+            pagado: true,
+            fechaPago: today()
           };
         }
         return item;
@@ -6824,7 +6737,8 @@ function CuentasView({
           montoRestante -= saldoItem;
           return {
             ...item,
-            pagado: true
+            pagado: true,
+            fechaPago: today()
           };
         }
         return item;
@@ -7379,7 +7293,7 @@ function FinanzasView({
   };
   const getSaldoCuenta = (cid, moneda, hastaFecha = null) => {
     const movs = movimientos.filter(m => m.cuentaId === cid && m.moneda === moneda && (!hastaFecha || m.mes <= hastaFecha));
-    return movs.reduce((a, m) => a + (m.tipo === "entrada" ? m.monto : -m.monto), 0);
+    return movs.reduce((a, m) => a + (m.tipo === "entrada" ? m.recibido && m.recibidoMonto != null ? m.recibidoMonto : m.monto : -m.monto), 0);
   };
   const guardarCuenta = () => {
     if (!ncNombre.trim()) return;
@@ -7595,10 +7509,10 @@ function FinanzasView({
       style: {
         ...s,
         fontSize: 11,
-        color: "#64748b",
+        color: "#94a3b8",
         marginTop: 2
       }
-    }, m.fecha)), /*#__PURE__*/React.createElement("div", {
+    }, m.fecha, m.recibido ? " · Recibido" + (Math.abs(m.recibidoMonto - m.monto) > margenPlata(m.moneda) ? ": " + mostrarPlata(m.recibidoMonto, m.moneda) : "") : "")), /*#__PURE__*/React.createElement("div", {
       style: {
         display: "flex",
         alignItems: "center",
@@ -7652,7 +7566,7 @@ function FinanzasView({
       color: "#e2e8f0",
       margin: 0
     }
-  }, "💰 Finanzas"), /*#__PURE__*/React.createElement("p", {
+  }, "💰 Cuentas y saldos"), /*#__PURE__*/React.createElement("p", {
     style: {
       ...s,
       fontSize: 12,
@@ -7707,7 +7621,7 @@ function FinanzasView({
       fontSize: 12,
       fontWeight: 700
     }
-  }, "📅 Cierre mensual"))), /*#__PURE__*/React.createElement("div", {
+  }, "📌 Guardar saldos del mes"))), /*#__PURE__*/React.createElement("div", {
     style: {
       background: "#1a1d2e",
       border: "1px solid #2a2d3e",
@@ -7870,7 +7784,7 @@ function FinanzasView({
       fontWeight: 700,
       color: "#e2e8f0"
     }
-  }, "📅 Cierres mensuales"), [...cierres].reverse().map(c => /*#__PURE__*/React.createElement("div", {
+  }, "📌 Saldos guardados por mes"), [...cierres].reverse().map(c => /*#__PURE__*/React.createElement("div", {
     key: c.id,
     style: {
       padding: "12px 18px",
@@ -8210,7 +8124,8 @@ function FinanzasView({
 function ListaEnviosView({
   clients = [],
   orders = [],
-  onUpdateOrder
+  onUpdateOrder,
+  onPago
 }) {
   const s = {
     fontFamily: "'Sora',sans-serif"
@@ -8304,17 +8219,7 @@ function ListaEnviosView({
       items: it
     });
   };
-  const togglePagado = (orderId, itemId, val) => {
-    const o = orders.find(x => x.id === orderId);
-    if (!o) return;
-    const it = o.items.map(i => i.id === itemId ? {
-      ...i,
-      pagado: val
-    } : i);
-    onUpdateOrder(orderId, {
-      items: it
-    });
-  };
+  const togglePagado = (orderId, itemId) => onPago(orderId, itemId);
   const Btn = ({
     active,
     color,
@@ -8512,262 +8417,1048 @@ function ListaEnviosView({
   })));
 }
 
-// ─── CIERRES MENSUALES VIEW ───────────────────────────────────────────────────
-function CierresMensualesView({
-  viajes = [],
-  orders = [],
-  viajeItems,
-  viajeStats,
-  onBack
+// ─── CIERRES MENSUALES (ganancia real por mes) ────────────────────────────────
+const NOMBRES_MES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const parseFechaAR = f => {
+  const m = /^\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})\s*$/.exec(String(f || ""));
+  if (!m) return null;
+  const dia = +m[1],
+    mes = +m[2],
+    anio = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+  const d = new Date(anio, mes - 1, dia);
+  return d.getMonth() === mes - 1 && d.getDate() === dia ? d : null;
+};
+const mesDeFecha = f => {
+  const d = parseFechaAR(f);
+  return d ? d.getMonth() + 1 + "/" + d.getFullYear() : null;
+};
+const mesSiguiente = k => {
+  const p = k.split("/");
+  return +p[0] === 12 ? "1/" + (+p[1] + 1) : +p[0] + 1 + "/" + p[1];
+};
+const nombreMes = k => {
+  const p = k.split("/");
+  return NOMBRES_MES[p[0] - 1] + " " + p[1];
+};
+const ordenMes = k => {
+  const p = k.split("/");
+  return p[1] * 12 + +p[0];
+};
+const fechaAInput = f => {
+  const d = parseFechaAR(f);
+  return d ? d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") : "";
+};
+const inputAFecha = v => {
+  const p = v.split("-");
+  return p.length === 3 ? +p[2] + "/" + +p[1] + "/" + p[0] : null;
+};
+
+// Cálculo de una venta: precio completo − costo del producto − envío (peso × valor del kg)
+const calcularLinea = (item, kg, tc) => {
+  const precio = item.priceUSD != null ? item.priceUSD : (item.price || 0) / tc;
+  const reserva = item.reservaUSD != null ? item.reservaUSD : (item.reserva || 0) / tc;
+  const envio = item.sinFlete ? 0 : (item.peso || 0) * kg;
+  return {
+    precio,
+    costo: item.costo != null ? item.costo : null,
+    peso: item.peso != null ? item.peso : null,
+    sinFlete: !!item.sinFlete,
+    envio,
+    firme: !!item.pagado && !!(item.llegado || item.entregado),
+    saldo: item.pagado ? 0 : Math.max(0, precio - reserva),
+    ganancia: precio - (item.costo || 0) - envio
+  };
+};
+const gastoEnUSD = (g, tc) => g.moneda === "USD" ? g.monto : g.monto / tc;
+const totalesCierre = (lineas, gastos, tc) => {
+  const suma = k => lineas.reduce((a, l) => a + (l[k] || 0), 0);
+  const ventas = suma("precio"),
+    costo = suma("costo"),
+    envio = suma("envio");
+  const gastosUSD = gastos.reduce((a, g) => a + gastoEnUSD(g, tc), 0);
+  return {
+    ventas,
+    costo,
+    envio,
+    bruta: ventas - costo - envio,
+    gastos: gastosUSD,
+    neta: ventas - costo - envio - gastosUSD,
+    saldo: suma("saldo"),
+    peso: lineas.reduce((a, l) => a + (l.sinFlete ? 0 : l.peso || 0), 0)
+  };
+};
+const faltaDato = l => !l.ajuste && (l.costo == null || l.peso == null && !l.sinFlete);
+const porcentaje = (parte, total) => total > 0 ? (parte / total * 100).toLocaleString("es-AR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1
+}) + "%" : "—";
+const CATEGORIAS_GASTO = ["Sueldos y horas extras", "Aguinaldo", "Alquiler, expensas y servicios", "Dany y correo", "Insumos de oficina", "Comisiones de la financiera", "Norman (viaje y traslado)", "Impuestos", "Publicidad", "Otros"];
+
+// Campo numérico que guarda al salir (o con Enter); si el valor no sirve, vuelve al anterior
+function ParamCierre({
+  label,
+  value,
+  onSave,
+  disabled
 }) {
+  const [v, setV] = useState(String(value));
+  const guardar = () => {
+    const n = parseFloat(v);
+    if (n > 0) {
+      if (n !== value) onSave(n);
+    } else setV(String(value));
+  };
+  return /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: "block",
+      flex: "1 1 180px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, label), /*#__PURE__*/React.createElement("input", {
+    style: {
+      ...inp,
+      opacity: disabled ? 0.6 : 1
+    },
+    type: "number",
+    min: "0",
+    step: "any",
+    disabled: disabled,
+    value: v,
+    onChange: e => setV(e.target.value),
+    onBlur: guardar,
+    onKeyDown: e => e.key === "Enter" && e.currentTarget.blur()
+  }));
+}
+function NuevoGasto({
+  onAdd
+}) {
+  const [cat, setCat] = useState(CATEGORIAS_GASTO[0]),
+    [desc, setDesc] = useState(""),
+    [monto, setMonto] = useState(""),
+    [moneda, setMoneda] = useState("ARS"),
+    [fijo, setFijo] = useState(false);
+  const ok = parseFloat(monto) > 0;
+  const agregar = () => {
+    if (!ok) return;
+    onAdd({
+      cat,
+      desc: desc.trim() || cat,
+      monto: parseFloat(monto),
+      moneda,
+      fijo
+    });
+    setDesc("");
+    setMonto("");
+    setFijo(false);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      alignItems: "center",
+      marginTop: 14
+    }
+  }, /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Categoría del egreso",
+    style: {
+      ...inp,
+      flex: "1 1 200px",
+      width: "auto"
+    },
+    value: cat,
+    onChange: e => setCat(e.target.value)
+  }, CATEGORIAS_GASTO.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c
+  }, c))), /*#__PURE__*/React.createElement("input", {
+    "aria-label": "Detalle del egreso",
+    style: {
+      ...inp,
+      flex: "2 1 180px",
+      width: "auto"
+    },
+    value: desc,
+    onChange: e => setDesc(e.target.value),
+    onKeyDown: e => e.key === "Enter" && agregar(),
+    placeholder: "Detalle (opcional)"
+  }), /*#__PURE__*/React.createElement("input", {
+    "aria-label": "Monto del egreso",
+    style: {
+      ...inp,
+      flex: "1 1 100px",
+      width: "auto"
+    },
+    type: "number",
+    min: "0",
+    value: monto,
+    onChange: e => setMonto(e.target.value),
+    onKeyDown: e => e.key === "Enter" && agregar(),
+    placeholder: "Monto"
+  }), /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Moneda del egreso",
+    style: {
+      ...inp,
+      flex: "0 0 84px",
+      width: "auto"
+    },
+    value: moneda,
+    onChange: e => setMoneda(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "ARS"
+  }, "$"), /*#__PURE__*/React.createElement("option", {
+    value: "USD"
+  }, "U$D")), /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontFamily: "'Sora',sans-serif",
+      fontSize: 12,
+      color: "#e2e8f0",
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      cursor: "pointer"
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: fijo,
+    onChange: e => setFijo(e.target.checked)
+  }), "Se repite todos los meses"), /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    disabled: !ok,
+    onClick: agregar
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "plus",
+    size: 12
+  }), "Agregar"));
+}
+function CierresView({
+  finanzas,
+  onSave,
+  clients = [],
+  orders = [],
+  viajes = [],
+  onUpdateOrder
+}) {
+  const mesHoy = mesDeFecha(inputAFecha(new Date().getFullYear() + "-" + (new Date().getMonth() + 1) + "-" + new Date().getDate()));
+  const [tab, setTab] = useState("ganancia"); // ganancia | cuentas
+  const [mes, setMes] = useState(mesHoy);
+  const gastos = toArr(finanzas.gastos);
+  const guardados = toArr(finanzas.cierresGanancia);
+  const parametros = toArr(finanzas.parametros);
+  const criterio = (parametros.find(p => p.id === "general") || {}).criterio || "venta"; // venta | pago | entrega | llegada
   const s = {
     fontFamily: "'Sora',sans-serif"
   };
-  const usd = n => "U$D " + parseFloat(n).toFixed(0);
-  const [mesSel, setMesSel] = React.useState(null);
-
-  // Parsear fecha D/M/YYYY
-  const parseFecha = f => {
-    if (!f) return null;
-    const p = f.split("/");
-    if (p.length === 3) return new Date(parseInt(p[2]), parseInt(p[1]) - 1, parseInt(p[0]));
-    return new Date(f);
-  };
-  const getMes = f => {
-    const d = parseFecha(f);
-    if (!d) return null;
-    const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-    return {
-      key: d.getMonth() + 1 + "/" + d.getFullYear(),
-      label: meses[d.getMonth()] + " " + d.getFullYear(),
-      month: d.getMonth(),
-      year: d.getFullYear()
-    };
-  };
-
-  // Agrupar viajes por mes
-  const grupos = {};
-  viajes.forEach(v => {
-    const m = getMes(v.fecha);
-    if (!m) return;
-    if (!grupos[m.key]) grupos[m.key] = {
-      label: m.label,
-      key: m.key,
-      month: m.month,
-      year: m.year,
-      viajes: []
-    };
-    grupos[m.key].viajes.push(v);
+  const usd = n => (n < -0.004 ? "-" : "") + "U$D " + Math.abs(n).toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
   });
-
-  // Ordenar meses más reciente primero
-  const meses = Object.values(grupos).sort((a, b) => b.year !== a.year ? b.year - a.year : b.month - a.month);
-
-  // Calcular stats de un grupo de viajes
-  const grupoStats = viajesGrupo => {
-    const allItems = viajesGrupo.flatMap(v => viajeItems(v.id) || []);
-    return viajeStats(allItems);
+  const paramsMes = k => {
+    const p = parametros.find(x => x.id === k) || {};
+    return {
+      kg: p.kg || USD_POR_KG,
+      tc: p.tc || ARS_TO_USD
+    };
   };
-  const StatBox = ({
-    label,
-    val,
-    color
-  }) => /*#__PURE__*/React.createElement("div", {
+  const guardarParam = (id, patch) => {
+    const existe = parametros.some(p => p.id === id);
+    onSave({
+      ...finanzas,
+      parametros: existe ? parametros.map(p => p.id === id ? {
+        ...p,
+        ...patch
+      } : p) : [...parametros, {
+        id,
+        ...patch
+      }]
+    });
+  };
+
+  // Una venta ya incluida en un mes cerrado no vuelve a contarse en ningún otro
+  const ajustados = new Set(guardados.flatMap(c => toArr(c.lineas).filter(l => l.ajuste).map(l => l.itemId)));
+  const yaCerrados = new Set(guardados.flatMap(c => toArr(c.lineas).map(l => l.itemId)).filter(id => !ajustados.has(id)));
+  const nombreCliente = {};
+  clients.forEach(c => {
+    nombreCliente[c.id] = c.name;
+  });
+  const fechaViaje = {};
+  viajes.forEach(v => {
+    fechaViaje[v.id] = v.fecha;
+  });
+  const porMes = {},
+    sinFecha = [],
+    pendientes = [];
+  let aCuenta = 0,
+    saldoPend = 0;
+  orders.filter(o => o.status !== "cancelado").forEach(o => (o.items || []).forEach(item => {
+    if (item.cancelado || yaCerrados.has(item.id)) return;
+    const fila = {
+      item,
+      orderId: o.id,
+      cliente: nombreCliente[o.clientId] || "—"
+    };
+    const fv = fechaViaje[item.viajeId],
+      fe = item.fechaEntrega,
+      fp = item.fechaPago;
+    const llego = !!(item.llegado || item.entregado);
+    const cuenta = criterio === "venta" ? true : criterio === "pago" ? !!item.pagado && llego : criterio === "entrega" ? !!item.entregado : llego;
+    if (!cuenta) {
+      const l = calcularLinea(item, USD_POR_KG, ARS_TO_USD);
+      aCuenta += l.precio - l.saldo;
+      if (llego) {
+        pendientes.push(fila);
+        saldoPend += l.saldo;
+      }
+      return;
+    }
+    const orden = criterio === "venta" ? [item.fechaVenta, o.date] : criterio === "pago" ? [fp, fe, fv] : criterio === "entrega" ? [fe, fv] : [fv, fe];
+    fila.fecha = orden.find(f => parseFechaAR(f)) || null;
+    fila.estimada = criterio === "pago" ? !parseFechaAR(fp) : criterio === "entrega" && !parseFechaAR(fe);
+    fila.fechaEditable = fila.fecha;
+    // Pagó todo antes de que llegara: la venta cuenta recién cuando llega el viaje
+    if (criterio === "pago" && fila.fecha && parseFechaAR(fv) && parseFechaAR(fv) > parseFechaAR(fila.fecha)) fila.fecha = fv;
+    if (!fila.fecha) {
+      sinFecha.push(fila);
+      return;
+    }
+    const k = mesDeFecha(fila.fecha);
+    (porMes[k] = porMes[k] || []).push(fila);
+  }));
+  const vigentes = new Set(orders.filter(o => o.status !== "cancelado").flatMap(o => (o.items || []).filter(i => !i.cancelado).map(i => i.id)));
+  // Venta de un mes cerrado que después se canceló: el cierre queda igual y se descuenta en el mes de la cancelación
+  const canceladoEl = {};
+  orders.forEach(o => (o.items || []).forEach(i => {
+    if (i.fechaCancelado) canceladoEl[i.id] = i.fechaCancelado;
+  }));
+  const ajustes = {};
+  guardados.forEach(c => toArr(c.lineas).forEach(l => {
+    if (l.ajuste || vigentes.has(l.itemId) || ajustados.has(l.itemId)) return;
+    let k = mesDeFecha(canceladoEl[l.itemId]) || mesSiguiente(c.mes);
+    if (ordenMes(k) <= ordenMes(c.mes)) k = mesSiguiente(c.mes);
+    while (guardados.some(g => g.mes === k)) k = mesSiguiente(k);
+    (ajustes[k] = ajustes[k] || []).push({
+      ...l,
+      ajuste: c.mes,
+      precio: -l.precio,
+      costo: -(l.costo || 0),
+      envio: -l.envio,
+      peso: -(l.peso || 0),
+      ganancia: -l.ganancia,
+      saldo: 0,
+      firme: true,
+      estimada: false,
+      fecha: canceladoEl[l.itemId] || null
+    });
+  }));
+  const datosMes = k => {
+    const cerrado = guardados.find(c => c.mes === k);
+    if (cerrado) return {
+      cerrado,
+      kg: cerrado.kg,
+      tc: cerrado.tc,
+      lineas: toArr(cerrado.lineas),
+      gastos: toArr(cerrado.gastos),
+      tot: cerrado.totales,
+      afuera: (porMes[k] || []).length,
+      caidas: toArr(cerrado.lineas).filter(l => !l.ajuste && !vigentes.has(l.itemId))
+    };
+    const {
+      kg,
+      tc
+    } = paramsMes(k);
+    const lineas = (porMes[k] || []).map(f => ({
+      ...calcularLinea(f.item, kg, tc),
+      itemId: f.item.id,
+      orderId: f.orderId,
+      cliente: f.cliente,
+      desc: f.item.desc || "",
+      fecha: f.fecha,
+      fechaEditable: f.fechaEditable,
+      estimada: f.estimada
+    })).concat(ajustes[k] || []).sort((a, b) => a.cliente.localeCompare(b.cliente, "es"));
+    const gs = gastos.filter(g => g.mes === k);
+    return {
+      cerrado: null,
+      kg,
+      tc,
+      lineas,
+      gastos: gs,
+      tot: totalesCierre(lineas, gs, tc),
+      afuera: 0,
+      caidas: []
+    };
+  };
+  const meses = Array.from(new Set([mesHoy, mes, ...Object.keys(porMes), ...Object.keys(ajustes), ...gastos.map(g => g.mes), ...guardados.map(c => c.mes)])).sort((a, b) => ordenMes(b) - ordenMes(a));
+  const d = datosMes(mes),
+    t = d.tot;
+  const faltan = d.lineas.filter(faltaDato);
+  const estimadas = d.lineas.filter(l => l.estimada).length;
+  const invertido = t.costo + t.envio + t.gastos;
+  const estimadasLineas = d.lineas.filter(l => l.firme === false);
+  const estimado = estimadasLineas.reduce((a, l) => a + l.ganancia, 0);
+  // Egresos fijos del último mes anterior que los tenga y que todavía no estén en este
+  const mesFijos = Array.from(new Set(gastos.filter(g => g.fijo && ordenMes(g.mes) < ordenMes(mes)).map(g => g.mes))).sort((a, b) => ordenMes(b) - ordenMes(a))[0];
+  const claveGasto = g => (g.cat || "") + "|" + normBusqueda(g.desc);
+  const yaEstan = new Set(d.gastos.map(claveGasto));
+  const fijosPendientes = d.cerrado || !mesFijos ? [] : gastos.filter(g => g.mes === mesFijos && g.fijo && !yaEstan.has(claveGasto(g)));
+  const traerFijos = () => onSave({
+    ...finanzas,
+    gastos: [...gastos, ...fijosPendientes.map(g => ({
+      ...g,
+      id: uid(),
+      mes,
+      fecha: today()
+    }))]
+  });
+  const patchItem = (orderId, itemId, patch) => {
+    const o = orders.find(x => x.id === orderId);
+    if (!o) return;
+    onUpdateOrder(orderId, {
+      items: o.items.map(i => i.id === itemId ? {
+        ...i,
+        ...patch
+      } : i)
+    });
+  };
+  const cerrar = () => {
+    const avisos = [];
+    if (mes === mesHoy) avisos.push("• El mes todavía no terminó.");
+    if (faltan.length) avisos.push("• " + faltan.length + " producto(s) sin costo o sin peso: la ganancia puede estar inflada.");
+    if (sinFecha.length) avisos.push("• " + sinFecha.length + " producto(s) sin fecha no entran en ningún mes.");
+    if (!window.confirm("¿Cerrar " + nombreMes(mes) + " con una ganancia de " + usd(t.neta) + "?\n\n" + (avisos.length ? avisos.join("\n") + "\n\n" : "") + "Los números quedan fijos aunque después cambies precios, dólar o valor del kg.")) return;
+    const lineas = d.lineas.map(({
+      orderId,
+      estimada,
+      fechaEditable,
+      ...l
+    }) => l);
+    onSave({
+      ...finanzas,
+      cierresGanancia: [...guardados, {
+        id: "cierre-" + mes,
+        mes,
+        fecha: today(),
+        criterio,
+        kg: d.kg,
+        tc: d.tc,
+        lineas,
+        gastos: d.gastos,
+        totales: t
+      }]
+    });
+  };
+  const reabrir = () => {
+    const mios = new Set(d.lineas.map(l => l.itemId)),
+      despues = guardados.find(c => c.mes !== mes && toArr(c.lineas).some(l => l.ajuste === mes && mios.has(l.itemId)));
+    if (despues) {
+      window.alert("Primero reabrí " + nombreMes(despues.mes) + ": tiene ajustes por cancelaciones de este mes.");
+      return;
+    }
+    if (!window.confirm("¿Reabrir " + nombreMes(mes) + "? Se borran los números guardados y se vuelve a calcular con los datos actuales.")) return;
+    onSave({
+      ...finanzas,
+      cierresGanancia: guardados.filter(c => c.mes !== mes)
+    });
+  };
+  const caja = {
+    background: "#1a1d2e",
+    border: "1px solid #2a2d3e",
+    borderRadius: 14,
+    padding: "18px 20px",
+    marginBottom: 14
+  };
+  const titulo = {
+    ...s,
+    fontSize: 14,
+    fontWeight: 700,
+    color: "#e2e8f0",
+    margin: "0 0 12px"
+  };
+  const aviso = (color, contenido) => /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "#1e2235",
+      ...s,
+      fontSize: 12,
+      lineHeight: 1.55,
+      fontWeight: 600,
+      color,
+      background: color + "14",
+      border: "1px solid " + color + "40",
+      borderRadius: 12,
+      padding: "11px 15px",
+      marginBottom: 10
+    }
+  }, contenido);
+  const campoFecha = criterio === "venta" ? ["fechaVenta", "venta"] : criterio === "pago" ? ["fechaPago", "pago"] : ["fechaEntrega", "entrega"];
+  const inputFecha = (orderId, itemId, fecha) => /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    "aria-label": "Fecha de " + campoFecha[1],
+    value: fechaAInput(fecha),
+    onChange: e => {
+      const f = inputAFecha(e.target.value);
+      if (parseFechaAR(f) && e.target.value.slice(0, 2) === "20") patchItem(orderId, itemId, {
+        [campoFecha[0]]: f
+      });
+    },
+    style: {
+      ...inp,
+      width: 135,
+      padding: "5px 7px",
+      fontSize: 11,
+      colorScheme: "dark"
+    }
+  });
+  const td = {
+    ...s,
+    padding: "9px 11px",
+    fontSize: 12,
+    color: "#e2e8f0",
+    borderBottom: "1px solid #2a2d3e"
+  };
+  const num = {
+    ...td,
+    textAlign: "right",
+    whiteSpace: "nowrap"
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 1150,
+      margin: "0 auto"
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      ...s,
+      fontSize: 22,
+      fontWeight: 800,
+      color: "#e2e8f0",
+      margin: "0 0 14px"
+    }
+  }, "📅 Cierres mensuales"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      marginBottom: 20,
+      flexWrap: "wrap"
+    }
+  }, [["ganancia", "Ganancia por mes"], ["cuentas", "Cuentas y saldos"]].map(([v, l]) => /*#__PURE__*/React.createElement("button", {
+    key: v,
+    onClick: () => setTab(v),
+    "aria-pressed": tab === v,
+    style: {
+      ...s,
+      padding: "9px 16px",
       borderRadius: 10,
-      padding: "12px 16px",
-      minWidth: 120
+      cursor: "pointer",
+      fontSize: 12,
+      fontWeight: 700,
+      background: tab === v ? "#6366f1" : "#1e2235",
+      border: "1px solid " + (tab === v ? "#6366f1" : "#2a2d3e"),
+      color: tab === v ? "#fff" : "#94a3b8"
+    }
+  }, l))), tab === "cuentas" ? /*#__PURE__*/React.createElement(FinanzasView, {
+    finanzas: finanzas,
+    onSave: onSave,
+    clients: clients,
+    orders: orders
+  }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      overflowX: "auto",
+      paddingBottom: 8,
+      marginBottom: 12
+    }
+  }, meses.map(k => {
+    const x = datosMes(k),
+      sel = k === mes;
+    return /*#__PURE__*/React.createElement("button", {
+      key: k,
+      onClick: () => setMes(k),
+      "aria-pressed": sel,
+      style: {
+        ...s,
+        flexShrink: 0,
+        textAlign: "left",
+        padding: "10px 14px",
+        borderRadius: 12,
+        cursor: "pointer",
+        background: sel ? "rgba(99,102,241,0.18)" : "#1a1d2e",
+        border: "1px solid " + (sel ? "#6366f1" : "#2a2d3e"),
+        color: "#e2e8f0"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 12,
+        fontWeight: 700
+      }
+    }, x.cerrado ? "🔒 " : "", nombreMes(k)), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13,
+        fontWeight: 800,
+        marginTop: 3,
+        color: x.tot.neta < 0 ? "#f87171" : "#34d399"
+      }
+    }, usd(x.tot.neta)));
+  })), d.afuera > 0 && aviso("#fbbf24", "Este mes ya está cerrado y hay " + d.afuera + " venta(s) con fecha de este mes que no entraron. Reabrilo y volvé a cerrarlo para incluirlas."), d.caidas.length > 0 && aviso("#f87171", "Después de cerrar este mes se cancelaron o eliminaron " + d.caidas.length + " venta(s): " + d.caidas.map(l => l.desc).join(", ") + ". Este cierre queda igual: el descuento aparece como ajuste en el mes de la cancelación."), !d.cerrado && faltan.length > 0 && aviso("#f87171", "⚠️ " + faltan.length + " producto(s) sin costo o sin peso. Se cuentan como cero y la ganancia puede estar inflada. Completalos en la tabla de abajo."), !d.cerrado && estimadas > 0 && aviso("#60a5fa", estimadas + " producto(s) no tienen guardada la fecha de " + campoFecha[1] + ". Se usa una aproximada (marcada con ≈), en general la llegada del viaje; podés corregirla en la tabla."), sinFecha.length > 0 && aviso("#fbbf24", /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 8
+    }
+  }, sinFecha.length, " producto(s) sin fecha: no entran en ningún mes. Poneles la fecha de ", campoFecha[1], "."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxHeight: 220,
+      overflowY: "auto"
+    }
+  }, sinFecha.map(f => /*#__PURE__*/React.createElement("div", {
+    key: f.item.id,
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "center",
+      padding: "4px 0",
+      color: "#e2e8f0"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      minWidth: 0
+    }
+  }, f.cliente, " · ", f.item.desc), inputFecha(f.orderId, f.item.id, null)))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 14,
+      flexWrap: "wrap",
+      alignItems: "stretch"
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      ...s,
-      fontSize: 10,
-      fontWeight: 700,
-      color: "#64748b",
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-      marginBottom: 4
+      ...caja,
+      flex: "1.3 1 340px"
     }
-  }, label), /*#__PURE__*/React.createElement("div", {
-    style: {
-      ...s,
-      fontSize: 16,
-      fontWeight: 800,
-      color
-    }
-  }, val));
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
+      justifyContent: "space-between",
+      gap: 10,
       alignItems: "center",
+      flexWrap: "wrap",
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      ...titulo,
+      margin: 0,
+      fontSize: 16
+    }
+  }, nombreMes(mes)), d.cerrado ? /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    variant: "ghost",
+    onClick: reabrir
+  }, "Reabrir mes") : /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    variant: "success",
+    disabled: !d.lineas.length && !d.gastos.length,
+    onClick: cerrar
+  }, "🔒 Cerrar mes")), [["Ventas (" + d.lineas.filter(l => !l.ajuste).length + ")", t.ventas, "#e2e8f0"], ["− Costo de los productos", -t.costo, "#fb923c"], ["− Envío (" + t.peso.toFixed(2) + " kg × U$D " + d.kg + ")", -t.envio, "#f59e0b"], ["Ganancia de las ventas", t.bruta, "#e2e8f0", true], ["− Egresos del mes", -t.gastos, "#fb923c"]].map(([l, v, c, sub]) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    style: {
+      ...s,
+      display: "flex",
+      justifyContent: "space-between",
       gap: 12,
-      marginBottom: 24
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: onBack,
-    style: {
-      ...s,
-      background: "none",
-      border: "none",
-      color: "#94a3b8",
-      cursor: "pointer",
+      padding: "8px 0",
       fontSize: 13,
-      display: "flex",
-      alignItems: "center",
-      gap: 4
+      fontWeight: sub ? 700 : 600,
+      borderTop: sub ? "1px solid #3a3d4e" : "none",
+      color: sub ? "#e2e8f0" : "#94a3b8"
     }
-  }, "← Volver"), /*#__PURE__*/React.createElement("h2", {
+  }, /*#__PURE__*/React.createElement("span", null, l), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: c,
+      whiteSpace: "nowrap"
+    }
+  }, usd(v)))), /*#__PURE__*/React.createElement("div", {
     style: {
       ...s,
-      fontSize: 20,
-      fontWeight: 800,
-      color: "#e2e8f0",
-      margin: 0
+      display: "flex",
+      justifyContent: "space-between",
+      gap: 12,
+      alignItems: "baseline",
+      borderTop: "2px solid #6366f1",
+      paddingTop: 12,
+      marginTop: 4
     }
-  }, "📅 Cierres mensuales")), meses.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      fontWeight: 800
+    }
+  }, "GANANCIA DEL MES"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 24,
+      fontWeight: 800,
+      color: t.neta < 0 ? "#f87171" : "#34d399",
+      whiteSpace: "nowrap"
+    }
+  }, usd(t.neta))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap",
+      marginTop: 14
+    }
+  }, [["Rentabilidad neta", porcentaje(t.neta, t.ventas), "sobre las ventas"], ["Retorno", porcentaje(t.neta, invertido), "sobre lo invertido"]].map(([l, v, n]) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    style: {
+      ...s,
+      flex: "1 1 130px",
+      background: "#1e2235",
+      borderRadius: 10,
+      padding: "10px 13px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: "#94a3b8",
+      fontWeight: 600
+    }
+  }, l, " ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 400
+    }
+  }, n)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 18,
+      fontWeight: 800,
+      marginTop: 3,
+      color: t.neta < 0 ? "#f87171" : "#e2e8f0"
+    }
+  }, v)))), estimadasLineas.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 12,
+      color: "#94a3b8",
+      lineHeight: 1.55,
+      marginTop: 12
+    }
+  }, usd(estimado), " de la ganancia de las ventas ", d.cerrado ? "eran" : "es", " ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "#fbbf24"
+    }
+  }, "estimado"), ": ", estimadasLineas.length, " producto(s) sin llegar o sin terminar de pagar."), d.cerrado && /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 11,
+      color: "#94a3b8",
+      marginTop: 10
+    }
+  }, "Cerrado el ", d.cerrado.fecha, ", por fecha de ", d.cerrado.criterio, ". Estos números ya no cambian.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...caja,
+      flex: "1 1 300px"
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: titulo
+  }, "Con qué valores se calcula"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement(ParamCierre, {
+    key: "kg" + mes + d.kg,
+    label: "Lo que pagás por kg (U$D)",
+    value: d.kg,
+    disabled: !!d.cerrado,
+    onSave: kg => guardarParam(mes, {
+      kg
+    })
+  }), /*#__PURE__*/React.createElement(ParamCierre, {
+    key: "tc" + mes + d.tc,
+    label: "Pesos por dólar",
+    value: d.tc,
+    disabled: !!d.cerrado,
+    onSave: tc => guardarParam(mes, {
+      tc
+    })
+  })), /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: "block",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Contar cada venta en el mes en que"), /*#__PURE__*/React.createElement("select", {
+    style: inp,
+    value: criterio,
+    onChange: e => guardarParam("general", {
+      criterio: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "venta"
+  }, "se vendió"), /*#__PURE__*/React.createElement("option", {
+    value: "pago"
+  }, "quedó pagada (y ya llegó)"), /*#__PURE__*/React.createElement("option", {
+    value: "entrega"
+  }, "se entregó a la clienta"), /*#__PURE__*/React.createElement("option", {
+    value: "llegada"
+  }, "llegó el viaje"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 12,
+      color: "#94a3b8",
+      lineHeight: 1.8
+    }
+  }, (d.cerrado ? d.cerrado.criterio : criterio) !== "pago" && /*#__PURE__*/React.createElement("div", null, "Falta cobrar de estas ventas", d.cerrado ? " (al cerrar)" : "", ": ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "#f87171"
+    }
+  }, usd(t.saldo))), aCuenta > 0.004 && /*#__PURE__*/React.createElement("div", null, "Cobrado de pedidos que hoy no cuentan como venta: ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "#fbbf24"
+    }
+  }, usd(aCuenta)), " (no es ganancia todavía)"), pendientes.length > 0 && /*#__PURE__*/React.createElement("div", null, "Llegaron y falta marcar ", criterio === "pago" ? "pagados" : "entregados", ": ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "#e2e8f0"
+    }
+  }, pendientes.length), saldoPend > 0 ? " (falta cobrar " + usd(saldoPend) + ")" : "")))), /*#__PURE__*/React.createElement("div", {
+    style: caja
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: titulo
+  }, "Egresos del mes"), /*#__PURE__*/React.createElement("b", {
     style: {
       ...s,
       fontSize: 14,
-      color: "#64748b",
-      textAlign: "center",
-      padding: "60px"
-    }
-  }, "No hay viajes con fecha de llegada cargada."), meses.map(mes => {
-    const st = grupoStats(mes.viajes);
-    const open = mesSel === mes.key;
-    return /*#__PURE__*/React.createElement("div", {
-      key: mes.key,
-      style: {
-        background: "#1a1d2e",
-        border: "1px solid #2a2d3e",
-        borderRadius: 14,
-        marginBottom: 12,
-        overflow: "hidden"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      onClick: () => setMesSel(open ? null : mes.key),
-      style: {
-        padding: "16px 20px",
-        cursor: "pointer",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 12,
-        background: open ? "rgba(99,102,241,0.08)" : "transparent"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 12
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        ...s,
-        fontSize: 18,
-        fontWeight: 800,
-        color: "#e2e8f0"
-      }
-    }, mes.label), /*#__PURE__*/React.createElement("span", {
-      style: {
-        ...s,
-        fontSize: 11,
-        color: "#64748b"
-      }
-    }, mes.viajes.length, " viaje", mes.viajes.length !== 1 ? "s" : "", " · ", st.count, " productos")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 8,
-        flexWrap: "wrap"
-      }
-    }, /*#__PURE__*/React.createElement(StatBox, {
-      label: "Ventas",
-      val: usd(st.priceUSDtot),
-      color: "#a78bfa"
-    }), /*#__PURE__*/React.createElement(StatBox, {
-      label: "Cobrado",
-      val: usd(st.cobradoUSD),
-      color: "#4ade80"
-    }), /*#__PURE__*/React.createElement(StatBox, {
-      label: "Saldo",
-      val: st.saldoUSDtot > 0 ? usd(st.saldoUSDtot) : "✓ Al día",
-      color: st.saldoUSDtot > 0 ? "#f87171" : "#4ade80"
-    }), /*#__PURE__*/React.createElement(StatBox, {
-      label: "Costo",
-      val: usd(st.costoUSD),
       color: "#fb923c"
-    }), /*#__PURE__*/React.createElement(StatBox, {
-      label: "Envío x40",
-      val: usd(st.envioUSD),
-      color: "#f59e0b"
-    }), /*#__PURE__*/React.createElement(StatBox, {
-      label: "Ganancia",
-      val: usd(st.ganancia),
-      color: "#34d399"
-    }), /*#__PURE__*/React.createElement(StatBox, {
-      label: "Peso",
-      val: st.pesoTotal.toFixed(2) + " kg",
-      color: "#60a5fa"
-    })), /*#__PURE__*/React.createElement("span", {
+    }
+  }, usd(t.gastos))), fijosPendientes.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    variant: "ghost",
+    onClick: traerFijos
+  }, "🔁 Traer ", fijosPendientes.length, " egreso(s) fijo(s) de ", nombreMes(mesFijos))), d.gastos.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 12,
+      color: "#94a3b8"
+    }
+  }, "Sin egresos cargados. No cargues acá la compra de productos ni las cajas: ya están restados en cada producto."), d.gastos.map(g => /*#__PURE__*/React.createElement("div", {
+    key: g.id,
+    style: {
+      ...s,
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      padding: "7px 0",
+      fontSize: 13,
+      borderBottom: "1px solid #2a2d3e"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      minWidth: 0,
+      overflowWrap: "anywhere"
+    }
+  }, g.desc, g.fijo ? " 🔁" : "", g.cat && g.cat !== g.desc && /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: "block",
+      fontSize: 11,
+      color: "#94a3b8"
+    }
+  }, g.cat)), d.cerrado ? /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "#fb923c",
+      fontWeight: 700
+    }
+  }, g.moneda === "ARS" ? ars(g.monto) : usd(g.monto)) : /*#__PURE__*/React.createElement(EditableCell, {
+    key: "g" + g.monto,
+    value: g.monto,
+    prefix: g.moneda === "ARS" ? "$ " : "U$D ",
+    color: "#fb923c",
+    onSave: v => {
+      if (v > 0) onSave({
+        ...finanzas,
+        gastos: gastos.map(x => x.id === g.id ? {
+          ...x,
+          monto: v
+        } : x)
+      });
+    }
+  }), g.moneda === "ARS" && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "#94a3b8",
+      fontSize: 12,
+      whiteSpace: "nowrap"
+    }
+  }, "= ", usd(gastoEnUSD(g, d.tc))), !d.cerrado && /*#__PURE__*/React.createElement("button", {
+    "aria-label": "Borrar egreso " + g.desc,
+    onClick: () => {
+      if (window.confirm("¿Borrar el egreso \"" + g.desc + "\"?")) onSave({
+        ...finanzas,
+        gastos: gastos.filter(x => x.id !== g.id)
+      });
+    },
+    style: {
+      background: "none",
+      border: "none",
+      color: "#f87171",
+      cursor: "pointer",
+      padding: 6
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "trash",
+    size: 13
+  })))), !d.cerrado && /*#__PURE__*/React.createElement(NuevoGasto, {
+    key: mes,
+    onAdd: g => onSave({
+      ...finanzas,
+      gastos: [...gastos, {
+        id: uid(),
+        mes,
+        fecha: today(),
+        ...g
+      }]
+    })
+  })), /*#__PURE__*/React.createElement("div", {
+    style: caja
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      ...titulo,
+      marginBottom: 4
+    }
+  }, "Ventas del mes"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 12,
+      color: "#94a3b8",
+      marginBottom: 12
+    }
+  }, "Si un producto lo trajo Norman sin costo, tocá su envío para marcarlo \"Sin flete\"."), d.lineas.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 13,
+      color: "#94a3b8",
+      padding: "14px 0"
+    }
+  }, criterio === "venta" ? "No hay ventas en este mes." : criterio === "pago" ? "No hay productos pagados y llegados en este mes. Marcalos con \"Marcar pagado\" dentro del viaje." : criterio === "entrega" ? "No hay productos entregados en este mes. Marcalos con \"📦 Entregar\" dentro del viaje." : "No hay productos llegados en viajes de este mes.") : /*#__PURE__*/React.createElement("div", {
+    style: {
+      overflowX: "auto"
+    }
+  }, /*#__PURE__*/React.createElement("table", {
+    style: {
+      width: "100%",
+      borderCollapse: "collapse"
+    }
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, ["Clienta", "Producto", "Fecha", "Venta", "Costo", "Peso", "Envío", "Ganancia", "Rinde"].map((h, i) => /*#__PURE__*/React.createElement("th", {
+    key: h,
+    style: {
+      ...s,
+      background: "#312e81",
+      color: "#e0e7ff",
+      padding: "9px 11px",
+      fontSize: 10,
+      textTransform: "uppercase",
+      letterSpacing: 0.6,
+      textAlign: i > 2 ? "right" : "left"
+    }
+  }, h)))), /*#__PURE__*/React.createElement("tbody", null, d.lineas.map(l => {
+    const falta = faltaDato(l),
+      inv = (l.costo || 0) + l.envio,
+      fijo = d.cerrado || l.ajuste;
+    return /*#__PURE__*/React.createElement("tr", {
+      key: l.itemId + (l.ajuste ? "a" : ""),
       style: {
-        color: "#6366f1",
-        fontSize: 16
+        background: l.ajuste ? "rgba(251,191,36,0.08)" : falta ? "rgba(248,113,113,0.08)" : "transparent"
       }
-    }, open ? "▲" : "▼")), open && /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement("td", {
       style: {
-        borderTop: "1px solid #2a2d3e"
+        ...td,
+        fontWeight: 700
       }
-    }, mes.viajes.map(v => {
-      const vst = viajeStats(viajeItems(v.id) || []);
-      return /*#__PURE__*/React.createElement("div", {
-        key: v.id,
-        style: {
-          padding: "12px 20px",
-          borderBottom: "1px solid #1e2235",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 8
-        }
-      }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-        style: {
-          ...s,
-          fontSize: 13,
-          fontWeight: 700,
-          color: "#e2e8f0"
-        }
-      }, v.name), /*#__PURE__*/React.createElement("div", {
-        style: {
-          ...s,
-          fontSize: 11,
-          color: "#64748b"
-        }
-      }, "Llegada: ", v.fecha, " · ", vst.count, " productos")), /*#__PURE__*/React.createElement("div", {
-        style: {
-          display: "flex",
-          gap: 8,
-          flexWrap: "wrap"
-        }
-      }, [["Ventas", usd(vst.priceUSDtot), "#a78bfa"], ["Cobrado", usd(vst.cobradoUSD), "#4ade80"], ["Saldo", vst.saldoUSDtot > 0 ? usd(vst.saldoUSDtot) : "✓", "#f87171"], ["Ganancia", usd(vst.ganancia), "#34d399"]].map(([l, v, c]) => /*#__PURE__*/React.createElement("div", {
-        key: l,
-        style: {
-          ...s,
-          fontSize: 12,
-          fontWeight: 700,
-          color: c
-        }
-      }, /*#__PURE__*/React.createElement("span", {
-        style: {
-          color: "#64748b",
-          fontWeight: 400,
-          fontSize: 10
-        }
-      }, l, ": "), v))));
-    })));
-  }));
+    }, l.cliente), /*#__PURE__*/React.createElement("td", {
+      style: {
+        ...td,
+        minWidth: 160
+      }
+    }, l.desc, l.ajuste && /*#__PURE__*/React.createElement("span", {
+      style: {
+        display: "block",
+        fontSize: 11,
+        color: "#fbbf24",
+        marginTop: 2
+      }
+    }, "Ajuste: cancelado, vendido en ", nombreMes(l.ajuste))), /*#__PURE__*/React.createElement("td", {
+      style: {
+        ...td,
+        whiteSpace: "nowrap"
+      }
+    }, fijo || criterio === "llegada" ? l.fecha || "—" : /*#__PURE__*/React.createElement("span", null, inputFecha(l.orderId, l.itemId, l.fechaEditable), l.estimada ? " ≈" : "", l.fecha !== l.fechaEditable && /*#__PURE__*/React.createElement("span", {
+      style: {
+        display: "block",
+        fontSize: 10,
+        color: "#94a3b8",
+        marginTop: 3
+      }
+    }, "Cuenta al llegar: ", l.fecha))), /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, usd(l.precio)), /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, fijo ? l.costo != null ? usd(l.costo) : "—" : /*#__PURE__*/React.createElement(EditableCell, {
+      key: "c" + l.costo,
+      value: l.costo,
+      prefix: "U$D ",
+      color: "#fb923c",
+      onSave: v => patchItem(l.orderId, l.itemId, {
+        costo: v
+      })
+    })), /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, fijo ? l.peso != null ? l.peso + " kg" : "—" : /*#__PURE__*/React.createElement(EditableCell, {
+      key: "p" + l.peso,
+      value: l.peso,
+      suffix: " kg",
+      color: "#60a5fa",
+      onSave: v => patchItem(l.orderId, l.itemId, {
+        peso: v
+      })
+    })), /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, fijo ? l.sinFlete ? "Sin flete" : usd(l.envio) : /*#__PURE__*/React.createElement("button", {
+      onClick: () => patchItem(l.orderId, l.itemId, {
+        sinFlete: !l.sinFlete
+      }),
+      "aria-pressed": !!l.sinFlete,
+      title: l.sinFlete ? "Clic para volver a cobrar el flete por peso" : "Clic si lo trajo Norman sin costo de flete",
+      style: {
+        ...s,
+        fontSize: 12,
+        fontWeight: 600,
+        cursor: "pointer",
+        borderRadius: 8,
+        padding: "4px 9px",
+        background: l.sinFlete ? "rgba(34,197,94,0.15)" : "transparent",
+        border: "1px solid " + (l.sinFlete ? "rgba(34,197,94,0.4)" : "#3a3d4e"),
+        color: l.sinFlete ? "#4ade80" : "#e2e8f0"
+      }
+    }, l.sinFlete ? "Sin flete" : usd(l.envio))), /*#__PURE__*/React.createElement("td", {
+      style: {
+        ...num,
+        fontWeight: 800,
+        color: l.ganancia < 0 ? "#f87171" : "#34d399"
+      }
+    }, usd(l.ganancia)), /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, falta || l.ajuste ? "—" : porcentaje(l.ganancia, inv)));
+  })))))));
 }
 
 // ─── OPCIONES VIEW ───────────────────────────────────────────────────────────
@@ -8804,6 +9495,10 @@ function OpcionesView() {
       try {
         localStorage.setItem("gadigital_config", JSON.stringify(nueva));
       } catch (e) {}
+      if (tcNum !== ARS_TO_USD || kgNum !== USD_POR_KG) registrarCambios([{
+        tipo: "finanzas",
+        detalle: [].concat(tcNum !== ARS_TO_USD ? ["Tipo de cambio general: " + ARS_TO_USD + " → " + tcNum] : [], kgNum !== USD_POR_KG ? ["Valor general del kg: " + USD_POR_KG + " → " + kgNum] : [])
+      }]);
       setEstado("ok");
       setTimeout(function () {
         window.location.reload();
@@ -9341,177 +10036,789 @@ function ViajeRemitoModal({
 
 // ─── VIAJES VIEW ─────────────────────────────────────────────────────────────
 
-// ─── PAGO MODAL ───────────────────────────────────────────────────────────────
-function PagoModal({
-  pagoModal,
-  finanzas,
+// ─── COBROS: qué plata entró por cada producto y a qué cuenta fue ─────────────
+// Un cobro es la reserva o el saldo de un producto. Se asocia a un ingreso de una cuenta
+// mediante movimiento.cobros = [{itemId, parte, cubre, moneda, externo}].
+// externo = el ingreso ya estaba cargado a mano: al quitar la asociación no se borra.
+const mostrarPlata = (n, moneda) => moneda === "ARS" ? ars(n) : (n < -0.004 ? "-" : "") + "U$D " + Math.abs(n).toLocaleString("es-AR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+const margenPlata = moneda => moneda === "ARS" ? 1 : 0.011;
+const saldoDeItem = i => i.priceUSD != null ? Math.max(0, i.priceUSD - (i.reservaUSD != null ? i.reservaUSD : (i.reserva || 0) / ARS_TO_USD)) : Math.max(0, (i.price || 0) - (i.reserva || 0));
+const calcularCobros = ({
   orders,
-  onUpdateOrder,
-  onSaveFinanzas,
+  clients,
+  viajes,
+  finanzas
+}) => {
+  const nombre = {},
+    fechaViaje = {},
+    vinculos = {},
+    viejos = {},
+    lista = [];
+  clients.forEach(c => {
+    nombre[c.id] = c.name;
+  });
+  viajes.forEach(v => {
+    fechaViaje[v.id] = v.fecha;
+  });
+  toArr(finanzas.movimientos).filter(m => m.tipo === "entrada").forEach(m => {
+    const cs = toArr(m.cobros);
+    if (cs.length) {
+      cs.forEach(c => {
+        const k = c.itemId + "|" + c.parte;
+        (vinculos[k] = vinculos[k] || []).push({
+          mov: m,
+          cubre: c.cubre
+        });
+      });
+      return;
+    }
+    // Ingresos que creó la app antes de guardar la asociación: se reconocen por su descripción
+    const d = m.desc || "",
+      corte = d.lastIndexOf(" — ");
+    const k = d.startsWith("Reserva ") && corte > 0 ? "reserva|" + d.slice(corte + 3) : d.startsWith("Pago ") ? "saldo|" + d.slice(5) : null;
+    if (k) {
+      const q = k + "|" + m.moneda;
+      (viejos[q] = viejos[q] || []).push(m);
+    }
+  });
+  orders.forEach(o => (o.items || []).forEach(i => {
+    const base = {
+      itemId: i.id,
+      orderId: o.id,
+      clienteId: o.clientId,
+      cliente: nombre[o.clientId] || "—",
+      producto: i.desc || "",
+      cancelado: !!i.cancelado,
+      precio: i.priceUSD != null ? i.priceUSD : i.price || 0,
+      precioMoneda: i.priceUSD != null ? "USD" : "ARS"
+    };
+    const mixto = i.priceUSD != null !== (i.reservaUSD != null);
+    [["reserva", i.reservaUSD != null ? "USD" : "ARS", i.reservaUSD != null ? i.reservaUSD : i.reserva || 0, [i.fechaReserva, i.fechaVenta, o.date], false], ["saldo", base.precioMoneda, i.pagado ? i.saldoCobrado != null ? i.saldoCobrado : saldoDeItem(i) : 0, [i.fechaPago, i.fechaEntrega, fechaViaje[i.viajeId], o.date], mixto]].forEach(([parte, moneda, monto, fechas, aprox]) => {
+      const key = i.id + "|" + parte,
+        links = vinculos[key] || [];
+      if (monto <= margenPlata(moneda) && !links.length) return;
+      lista.push({
+        ...base,
+        key,
+        parte,
+        moneda,
+        monto,
+        links,
+        aprox,
+        asociado: links.reduce((a, l) => a + l.cubre, 0),
+        fecha: fechas.find(f => parseFechaAR(f)) || null
+      });
+    });
+  }));
+  // Primero coincidencia con el nombre de la clienta; después, solo producto y monto
+  [true, false].forEach(exacto => lista.forEach(c => {
+    if (c.links.length) return;
+    const q = viejos[c.parte + "|" + c.producto.substring(0, 30) + "|" + c.moneda];
+    if (!q) return;
+    const tol = c.aprox ? c.monto * 0.15 : margenPlata(c.moneda);
+    const ix = q.findIndex(m => Math.abs(m.monto - c.monto) <= tol && (!exacto || c.parte === "saldo" || m.desc.startsWith("Reserva " + c.cliente + " — ")));
+    if (ix < 0) return;
+    c.links = [{
+      mov: q[ix],
+      cubre: c.monto,
+      viejo: true
+    }];
+    c.asociado = c.monto;
+    q.splice(ix, 1);
+  }));
+  lista.forEach(c => {
+    c.falta = c.monto - c.asociado;
+  });
+  return lista;
+};
+
+// Saca un cobro de los ingresos a los que está asociado
+const quitarCobro = (movimientos, cobro) => {
+  const ids = new Set(cobro.links.map(l => l.mov.id));
+  return movimientos.map(m => {
+    if (!ids.has(m.id)) return m;
+    const cs = toArr(m.cobros),
+      propio = cs.find(c => c.itemId === cobro.itemId && c.parte === cobro.parte),
+      resto = cs.filter(c => c !== propio);
+    if (propio && propio.externo) return {
+      ...m,
+      cobros: resto
+    };
+    if (!resto.length) return null;
+    const total = cs.reduce((a, c) => a + c.cubre, 0);
+    return {
+      ...m,
+      cobros: resto,
+      monto: m.monto * (total - propio.cubre) / total,
+      recibido: null,
+      recibidoMonto: null,
+      recibidoFecha: null
+    };
+  }).filter(Boolean);
+};
+const quitarMovimiento = (movimientos, m) => toArr(m.cobros).some(c => c.externo) ? movimientos.map(x => x.id === m.id ? {
+  ...x,
+  cobros: []
+} : x) : movimientos.filter(x => x.id !== m.id);
+
+// Datos que se completan solos al cambiar un producto
+const completarItems = (antes, patch) => {
+  if (!patch.items) return patch;
+  const A = {};
+  (antes.items || []).forEach(i => {
+    A[i.id] = i;
+  });
+  return {
+    ...patch,
+    items: patch.items.map(n => {
+      const a = A[n.id];
+      if (!a) return n;
+      const x = {};
+      if (!a.cancelado && n.cancelado) x.fechaCancelado = today();
+      if (a.cancelado && !n.cancelado) x.fechaCancelado = null;
+      if (!(a.reserva > 0) && n.reserva > 0) x.fechaReserva = today();
+      const cambioPrecio = ["price", "priceUSD", "reserva", "reservaUSD"].some(k => (a[k] == null ? null : a[k]) !== (n[k] == null ? null : n[k]));
+      if (n.pagado && (!a.pagado || cambioPrecio)) x.saldoCobrado = saldoDeItem(n);
+      if (!n.pagado && a.pagado) x.saldoCobrado = null;
+      return Object.keys(x).length ? {
+        ...n,
+        ...x
+      } : n;
+    })
+  };
+};
+function AsociarModal({
+  cobros,
+  cobrosTodos,
+  finanzas,
+  pago = false,
+  onConfirm,
+  onDespues,
   onClose
 }) {
-  const [cuentaSelId, setCuentaSelId] = React.useState("");
-  const item = pagoModal.item;
-  const cuentas = finanzas.cuentas || [];
-  const moneda = item.priceUSD != null ? "USD" : "ARS";
-  const ARS_TC = ARS_TO_USD;
-  const saldo = moneda === "USD" ? Math.max(0, (item.priceUSD || 0) - (item.reservaUSD != null ? item.reservaUSD : (item.reserva || 0) / ARS_TC)) : Math.max(0, (item.price || 0) - (item.reserva || 0));
-  const cuentasFiltradas = cuentas.filter(c => c.moneda === moneda || c.moneda === "AMBAS");
+  const cuentas = toArr(finanzas.cuentas),
+    moneda = cobros[0].moneda,
+    uno = cobros.length === 1;
+  const total = cobros.reduce((a, c) => a + c.falta, 0);
+  const redondo = n => String(+n.toFixed(moneda === "ARS" ? 0 : 2));
+  const [modo, setModo] = useState("nuevo"),
+    [cuentaId, setCuentaId] = useState(""),
+    [monCuenta, setMonCuenta] = useState(moneda);
+  const [cubre, setCubre] = useState(redondo(total)),
+    [entro, setEntro] = useState(""),
+    [movId, setMovId] = useState("");
+  const [fecha, setFecha] = useState(fechaAInput(uno && !pago && cobros[0].fecha || today()));
   const s = {
     fontFamily: "'Sora',sans-serif"
   };
-  const confirmar = () => {
-    const order = orders.find(o => o.id === pagoModal.orderId);
-    if (!order) return;
-    const updatedItems = order.items.map(i => i.id === item.id ? {
-      ...i,
-      pagado: true
-    } : i);
-    onUpdateOrder(pagoModal.orderId, {
-      items: updatedItems
-    });
-    if (cuentaSelId && saldo > 0 && onSaveFinanzas) {
-      const d = new Date();
-      const mov = {
-        id: String(Date.now()),
-        cuentaId: cuentaSelId,
-        tipo: "entrada",
-        monto: saldo,
-        moneda,
-        desc: "Pago " + item.desc.substring(0, 30),
-        fecha: new Date().toLocaleDateString("es-AR"),
-        mes: d.getMonth() + 1 + "/" + d.getFullYear()
-      };
-      onSaveFinanzas({
-        ...finanzas,
-        movimientos: [...(finanzas.movimientos || []), mov]
-      });
-    }
-    onClose();
+  const cuenta = cuentas.find(c => c.id === cuentaId);
+  const elegir = c => {
+    setCuentaId(c.id);
+    setMonCuenta(c.moneda === "AMBAS" ? moneda : c.moneda);
   };
-  return /*#__PURE__*/React.createElement("div", {
+  const cambio = monCuenta !== moneda,
+    cubreN = uno ? parseFloat(cubre) || 0 : total;
+  const convertido = moneda === "USD" ? cubreN * ARS_TO_USD : cubreN / ARS_TO_USD;
+  const entroN = cambio ? entro === "" ? convertido : parseFloat(entro) || 0 : cubreN;
+  // Ingresos ya cargados, con plata que todavía no se asoció a ningún producto
+  const usados = new Set(cobrosTodos.flatMap(c => c.links.filter(l => l.viejo).map(l => l.mov.id)));
+  const libres = toArr(finanzas.movimientos).filter(m => m.tipo === "entrada" && m.moneda === moneda && !usados.has(m.id)).map(m => {
+    const cs = toArr(m.cobros);
+    return {
+      m,
+      libre: cs.some(c => c.moneda !== m.moneda) ? 0 : m.monto - cs.reduce((a, c) => a + c.cubre, 0)
+    };
+  }).filter(x => x.libre > margenPlata(moneda)).reverse();
+  const okFecha = parseFechaAR(inputAFecha(fecha)),
+    okMonto = cubreN > 0 && cubreN <= total + margenPlata(moneda) && entroN > 0;
+  const ok = modo === "nuevo" ? cuenta && okFecha && okMonto : movId && okFecha;
+  const confirmar = () => {
+    if (ok) onConfirm(modo === "nuevo" ? {
+      tipo: "nuevo",
+      cuentaId,
+      moneda: monCuenta,
+      monto: entroN,
+      cubre: cubreN,
+      fecha: inputAFecha(fecha)
+    } : {
+      tipo: "existente",
+      movId,
+      libre: libres.find(x => x.m.id === movId).libre,
+      fecha: inputAFecha(fecha)
+    });
+  };
+  const boton = (sel, onClick, texto, key) => /*#__PURE__*/React.createElement("button", {
+    key: key,
+    onClick: onClick,
+    "aria-pressed": sel,
     style: {
-      position: "fixed",
-      inset: 0,
-      background: "rgba(0,0,0,0.75)",
-      zIndex: 2000,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center"
-    },
-    onClick: onClose
+      ...s,
+      padding: "8px 13px",
+      borderRadius: 9,
+      cursor: "pointer",
+      fontSize: 12,
+      fontWeight: 700,
+      background: sel ? "#6366f1" : "#1e2235",
+      border: "1px solid " + (sel ? "#6366f1" : "#2a2d3e"),
+      color: sel ? "#fff" : "#94a3b8"
+    }
+  }, texto);
+  return /*#__PURE__*/React.createElement(Modal, {
+    title: pago ? "Marcar pagado" : "¿A qué cuenta fue?",
+    onClose: onClose,
+    lockBackdrop: true
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "#1a1d2e",
-      borderRadius: 18,
-      padding: "28px",
-      width: 380,
-      border: "1px solid #2a2d3e",
-      ...s
-    },
-    onClick: e => e.stopPropagation()
+      ...s,
+      background: "#1e2235",
+      borderRadius: 12,
+      padding: "12px 15px",
+      marginBottom: 16
+    }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 16,
+      fontSize: 12,
+      color: "#94a3b8",
+      lineHeight: 1.5
+    }
+  }, uno ? cobros[0].cliente + " · " + cobros[0].producto + " · " + (cobros[0].parte === "reserva" ? "Reserva" : "Saldo") : cobros.length + " cobros de " + new Set(cobros.map(c => c.clienteId)).size + " clienta(s)"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 20,
       fontWeight: 800,
       color: "#e2e8f0",
-      marginBottom: 6
+      marginTop: 3
     }
-  }, "✓ Marcar pagado"), /*#__PURE__*/React.createElement("div", {
+  }, mostrarPlata(total, moneda))), /*#__PURE__*/React.createElement("div", {
     style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      marginBottom: 16
+    }
+  }, boton(modo === "nuevo", () => setModo("nuevo"), "Cargar el ingreso"), boton(modo === "existente", () => setModo("existente"), "Ya está cargado en una cuenta")), modo === "nuevo" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Cuenta"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 7,
+      flexWrap: "wrap",
+      marginBottom: 14
+    }
+  }, cuentas.length ? cuentas.map(c => boton(c.id === cuentaId, () => elegir(c), c.nombre, c.id)) : /*#__PURE__*/React.createElement("span", {
+    style: {
+      ...s,
       fontSize: 12,
-      color: "#64748b",
-      marginBottom: 18
+      color: "#fbbf24"
     }
-  }, item.desc.substring(0, 50)), saldo > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "No hay cuentas. Crealas en Cierres mensuales → Cuentas y saldos.")), cuenta && cuenta.moneda === "AMBAS" && /*#__PURE__*/React.createElement("div", {
     style: {
-      marginBottom: 18,
-      background: "#1e2235",
-      borderRadius: 10,
-      padding: "10px 14px"
+      marginBottom: 14
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Entró en"), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
-      color: "#64748b",
-      fontWeight: 700,
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-      marginBottom: 4
+      display: "flex",
+      gap: 7
     }
-  }, "Saldo a cobrar"), /*#__PURE__*/React.createElement("div", {
+  }, boton(monCuenta === "ARS", () => setMonCuenta("ARS"), "Pesos"), boton(monCuenta === "USD", () => setMonCuenta("USD"), "Dólares"))), uno && /*#__PURE__*/React.createElement("label", {
     style: {
-      fontSize: 18,
-      fontWeight: 800,
-      color: "#f87171"
+      display: "block",
+      marginBottom: 14
     }
-  }, moneda === "USD" ? "U$D " + saldo.toFixed(2) : "$ " + Math.round(saldo).toLocaleString("es-AR"))), cuentasFiltradas.length > 0 && saldo > 0 && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Cuánto de este cobro (", moneda === "ARS" ? "$" : "U$D", ")"), /*#__PURE__*/React.createElement("input", {
+    style: inp,
+    type: "number",
+    min: "0",
+    value: cubre,
+    onChange: e => setCubre(e.target.value)
+  })), cambio && /*#__PURE__*/React.createElement("label", {
     style: {
+      display: "block",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Cuánto entró en la cuenta (", monCuenta === "ARS" ? "$" : "U$D", ")"), /*#__PURE__*/React.createElement("input", {
+    style: inp,
+    type: "number",
+    min: "0",
+    value: entro,
+    placeholder: String(+convertido.toFixed(monCuenta === "ARS" ? 0 : 2)),
+    onChange: e => setEntro(e.target.value)
+  }))) : /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: "block",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Ingreso ya cargado"), /*#__PURE__*/React.createElement("select", {
+    style: inp,
+    value: movId,
+    onChange: e => setMovId(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, libres.length ? "— Elegir —" : "No hay ingresos libres en esta moneda"), libres.map(({
+    m,
+    libre
+  }) => /*#__PURE__*/React.createElement("option", {
+    key: m.id,
+    value: m.id
+  }, m.fecha, " · ", (cuentas.find(c => c.id === m.cuentaId) || {}).nombre, " · ", m.desc, " · libre ", mostrarPlata(libre, moneda))))), (modo === "nuevo" || pago) && /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: "block",
       marginBottom: 20
     }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Fecha en que pagó"), /*#__PURE__*/React.createElement("input", {
+    style: {
+      ...inp,
+      colorScheme: "dark"
+    },
+    type: "date",
+    value: fecha,
+    onChange: e => setFecha(e.target.value)
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, pago && /*#__PURE__*/React.createElement(Btn, {
+    variant: "ghost",
+    disabled: !okFecha,
+    onClick: () => onDespues(inputAFecha(fecha)),
+    style: {
+      flex: "1 1 150px",
+      justifyContent: "center"
+    }
+  }, "La cuenta, después"), /*#__PURE__*/React.createElement(Btn, {
+    variant: "success",
+    disabled: !ok,
+    onClick: confirmar,
+    style: {
+      flex: "1 1 170px",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "check",
+    size: 14
+  }), pago ? "Confirmar pago" : "Asociar")));
+}
+function FilaConfirmar({
+  m,
+  onRecibido
+}) {
+  const [v, setV] = useState(String(+m.monto.toFixed(2))),
+    n = parseFloat(v);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 7,
+      justifyContent: "flex-end"
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    "aria-label": "Monto recibido de " + m.desc,
+    style: {
+      ...inp,
+      width: 115,
+      padding: "6px 9px",
+      fontSize: 12,
+      textAlign: "right"
+    },
+    type: "number",
+    min: "0",
+    value: v,
+    onChange: e => setV(e.target.value)
+  }), /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    variant: "success",
+    disabled: !(n >= 0),
+    onClick: () => onRecibido(n)
+  }, "Recibido"));
+}
+function CobrosView({
+  cobros,
+  finanzas,
+  desde,
+  onDesde,
+  onAsociar,
+  onQuitarCobro,
+  onMovimientos
+}) {
+  const [tab, setTab] = useState("sin"),
+    [busq, setBusq] = useState(""),
+    [parte, setParte] = useState("todas"),
+    [cuentaF, setCuentaF] = useState("todas"),
+    [orden, setOrden] = useState("cliente"),
+    [sel, setSel] = useState([]);
+  const s = {
+    fontFamily: "'Sora',sans-serif"
+  };
+  const cuentas = toArr(finanzas.cuentas),
+    movimientos = toArr(finanzas.movimientos),
+    corte = parseFechaAR(desde);
+  const enFecha = f => {
+    const d = parseFechaAR(f);
+    return !corte || !d || d >= corte;
+  };
+  const nombreCuenta = id => (cuentas.find(c => c.id === id) || {}).nombre || "—";
+  const t = f => {
+    const d = parseFechaAR(f);
+    return d ? d.getTime() : 0;
+  };
+  const sin = cobros.filter(c => Math.abs(c.falta) > margenPlata(c.moneda) && enFecha(c.fecha));
+  const visibles = sin.filter(c => (parte === "todas" || c.parte === parte) && coincideBusqueda(c.cliente + " " + c.producto, busq)).sort((a, b) => orden === "nuevo" ? t(b.fecha) - t(a.fecha) : orden === "viejo" ? t(a.fecha) - t(b.fecha) : a.cliente.localeCompare(b.cliente, "es"));
+  const elegidos = visibles.filter(c => sel.includes(c.key) && c.falta > 0),
+    mezcla = new Set(elegidos.map(c => c.moneda)).size > 1;
+  const entradas = movimientos.filter(m => m.tipo === "entrada" && enFecha(m.fecha)).sort((a, b) => t(b.fecha) - t(a.fecha));
+  const porConfirmar = entradas.filter(m => !m.recibido),
+    confirmados = entradas.filter(m => m.recibido);
+  const base = tab === "confirmar" ? porConfirmar : confirmados;
+  const movs = base.filter(m => (cuentaF === "todas" || m.cuentaId === cuentaF) && coincideBusqueda(m.desc + " " + nombreCuenta(m.cuentaId), busq));
+  const suma = (arr, k, mon) => arr.filter(x => x.moneda === mon).reduce((a, x) => a + x[k], 0);
+  const deApp = new Set(cobros.flatMap(c => c.links.map(l => l.mov.id)));
+  const cambiar = (m, p) => onMovimientos(movimientos.map(x => x.id === m.id ? {
+    ...x,
+    ...p
+  } : x));
+  const td = {
+      ...s,
+      padding: "10px 11px",
+      fontSize: 12,
+      color: "#e2e8f0",
+      borderBottom: "1px solid #2a2d3e"
+    },
+    num = {
+      ...td,
+      textAlign: "right",
+      whiteSpace: "nowrap"
+    };
+  const tabla = (cols, filas, pie) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      overflowX: "auto",
+      border: "1px solid #2a2d3e",
+      borderRadius: 14,
+      background: "#1a1d2e"
+    }
+  }, /*#__PURE__*/React.createElement("table", {
+    style: {
+      width: "100%",
+      borderCollapse: "collapse"
+    }
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, cols.map(([h, der], i) => /*#__PURE__*/React.createElement("th", {
+    key: i,
+    style: {
+      ...s,
+      background: "#312e81",
+      color: "#e0e7ff",
+      padding: "10px 11px",
+      fontSize: 10,
+      textTransform: "uppercase",
+      letterSpacing: 0.6,
+      textAlign: der ? "right" : "left"
+    }
+  }, h)))), /*#__PURE__*/React.createElement("tbody", null, filas), pie));
+  const dato = (l, v, c) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    style: {
+      ...s,
+      background: "#1a1d2e",
+      border: "1px solid " + c + "33",
+      borderRadius: 12,
+      padding: "11px 16px"
+    }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 11,
-      fontWeight: 700,
-      color: "#64748b",
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-      marginBottom: 8
+      color: "#94a3b8",
+      fontWeight: 600
     }
-  }, "¿A qué cuenta va el dinero?"), /*#__PURE__*/React.createElement("div", {
+  }, l), /*#__PURE__*/React.createElement("div", {
     style: {
-      display: "flex",
-      gap: 6,
-      flexWrap: "wrap"
+      fontSize: 17,
+      fontWeight: 800,
+      color: c,
+      marginTop: 2
     }
-  }, cuentasFiltradas.map(c => /*#__PURE__*/React.createElement("button", {
-    key: c.id,
-    onClick: () => setCuentaSelId(cuentaSelId === c.id ? "" : c.id),
+  }, v));
+  const vacio = x => /*#__PURE__*/React.createElement("div", {
     style: {
-      padding: "6px 12px",
-      borderRadius: 8,
-      cursor: "pointer",
       ...s,
-      fontSize: 11,
-      fontWeight: 700,
-      background: cuentaSelId === c.id ? "#6366f1" : "#1e2235",
-      border: cuentaSelId === c.id ? "1px solid #6366f1" : "1px solid #2a2d3e",
-      color: cuentaSelId === c.id ? "#fff" : "#94a3b8"
-    }
-  }, "🏦 ", c.nombre)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: onClose,
-    style: {
-      flex: 1,
-      padding: "10px",
-      ...s,
-      fontSize: 12,
-      fontWeight: 600,
-      borderRadius: 10,
-      border: "1px solid #2a2d3e",
-      background: "#1e2235",
-      cursor: "pointer",
+      textAlign: "center",
+      padding: "44px 20px",
+      fontSize: 13,
       color: "#94a3b8"
     }
-  }, "Cancelar"), /*#__PURE__*/React.createElement("button", {
-    onClick: confirmar,
+  }, x);
+  const etiqueta = (x, c) => /*#__PURE__*/React.createElement("span", {
     style: {
-      flex: 2,
-      padding: "10px",
+      marginLeft: 7,
+      fontSize: 10,
+      fontWeight: 700,
+      color: c,
+      background: c + "1f",
+      borderRadius: 6,
+      padding: "2px 6px",
+      whiteSpace: "nowrap"
+    }
+  }, x);
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
+    style: {
       ...s,
+      fontSize: 22,
+      fontWeight: 800,
+      color: "#e2e8f0",
+      margin: "0 0 14px"
+    }
+  }, "💵 Cobros"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      marginBottom: 16
+    }
+  }, [["sin", "Sin cuenta (" + sin.length + ")"], ["confirmar", "Falta confirmar (" + porConfirmar.length + ")"], ["ok", "Confirmados (" + confirmados.length + ")"]].map(([v, l]) => /*#__PURE__*/React.createElement("button", {
+    key: v,
+    onClick: () => setTab(v),
+    "aria-pressed": tab === v,
+    style: {
+      ...s,
+      padding: "9px 16px",
+      borderRadius: 10,
+      cursor: "pointer",
       fontSize: 12,
       fontWeight: 700,
-      borderRadius: 10,
-      border: "none",
-      background: "linear-gradient(135deg,#22c55e,#16a34a)",
-      cursor: "pointer",
-      color: "#fff"
+      background: tab === v ? "#6366f1" : "#1e2235",
+      border: "1px solid " + (tab === v ? "#6366f1" : "#2a2d3e"),
+      color: tab === v ? "#fff" : "#94a3b8"
     }
-  }, "✓ Confirmar pago"))));
+  }, l))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap",
+      marginBottom: 16
+    }
+  }, tab === "sin" ? [dato("Sin cuenta en dólares", mostrarPlata(suma(visibles, "falta", "USD"), "USD"), "#fbbf24"), dato("Sin cuenta en pesos", ars(suma(visibles, "falta", "ARS")), "#fbbf24")] : [dato("Dólares", mostrarPlata(suma(movs, "monto", "USD"), "USD"), "#60a5fa"), dato("Pesos", ars(suma(movs, "monto", "ARS")), "#60a5fa")]), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      alignItems: "flex-end",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    "aria-label": "Buscar cobros",
+    style: {
+      ...inp,
+      flex: "2 1 220px",
+      width: "auto"
+    },
+    value: busq,
+    onChange: e => setBusq(e.target.value),
+    placeholder: "Buscar clienta o producto..."
+  }), tab === "sin" ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Tipo de cobro",
+    style: {
+      ...inp,
+      flex: "0 1 170px",
+      width: "auto"
+    },
+    value: parte,
+    onChange: e => setParte(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "todas"
+  }, "Reservas y saldos"), /*#__PURE__*/React.createElement("option", {
+    value: "reserva"
+  }, "Solo reservas"), /*#__PURE__*/React.createElement("option", {
+    value: "saldo"
+  }, "Solo saldos")), /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Orden",
+    style: {
+      ...inp,
+      flex: "0 1 190px",
+      width: "auto"
+    },
+    value: orden,
+    onChange: e => setOrden(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "cliente"
+  }, "Clienta A→Z"), /*#__PURE__*/React.createElement("option", {
+    value: "nuevo"
+  }, "Más nuevos primero"), /*#__PURE__*/React.createElement("option", {
+    value: "viejo"
+  }, "Más viejos primero"))) : /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Cuenta",
+    style: {
+      ...inp,
+      flex: "0 1 200px",
+      width: "auto"
+    },
+    value: cuentaF,
+    onChange: e => setCuentaF(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "todas"
+  }, "Todas las cuentas"), cuentas.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c.id,
+    value: c.id
+  }, c.nombre))), /*#__PURE__*/React.createElement("label", {
+    style: {
+      flex: "0 1 170px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Controlar desde"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    style: {
+      ...inp,
+      colorScheme: "dark"
+    },
+    value: fechaAInput(desde),
+    onChange: e => {
+      const v = e.target.value;
+      if (!v) onDesde(null);else if (v.slice(0, 2) === "20") onDesde(inputAFecha(v));
+    }
+  }))), tab === "sin" && elegidos.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      position: "sticky",
+      bottom: 12,
+      display: "flex",
+      gap: 12,
+      alignItems: "center",
+      flexWrap: "wrap",
+      background: "#312e81",
+      borderRadius: 12,
+      padding: "10px 16px",
+      marginBottom: 12,
+      fontSize: 13,
+      fontWeight: 700
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1
+    }
+  }, elegidos.length, " elegido(s)", mezcla ? ": elegí solo dólares o solo pesos" : " · " + mostrarPlata(elegidos.reduce((a, c) => a + c.falta, 0), elegidos[0].moneda)), /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    variant: "ghost",
+    onClick: () => setSel([])
+  }, "Limpiar"), /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    disabled: mezcla,
+    onClick: () => onAsociar(elegidos)
+  }, "Asociar juntos")), tab === "sin" ? visibles.length === 0 ? vacio(sin.length ? "No hay cobros que coincidan." : "Toda la plata cobrada tiene una cuenta asignada.") : tabla([[""], ["Clienta"], ["Producto"], ["Valor", 1], ["Cobro"], ["Fecha"], ["Cobrado", 1], ["Sin cuenta", 1], ["", 1]], visibles.map(c => /*#__PURE__*/React.createElement("tr", {
+    key: c.key,
+    style: {
+      background: sel.includes(c.key) ? "rgba(99,102,241,0.12)" : "transparent"
+    }
+  }, /*#__PURE__*/React.createElement("td", {
+    style: td
+  }, c.falta > 0 && /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    "aria-label": "Elegir " + c.producto + " " + c.parte,
+    checked: sel.includes(c.key),
+    onChange: () => setSel(p => p.includes(c.key) ? p.filter(k => k !== c.key) : [...p, c.key])
+  })), /*#__PURE__*/React.createElement("td", {
+    style: {
+      ...td,
+      fontWeight: 700
+    }
+  }, c.cliente), /*#__PURE__*/React.createElement("td", {
+    style: {
+      ...td,
+      minWidth: 170
+    }
+  }, c.producto, c.cancelado && etiqueta("Cancelado", "#f87171")), /*#__PURE__*/React.createElement("td", {
+    style: num
+  }, mostrarPlata(c.precio, c.precioMoneda)), /*#__PURE__*/React.createElement("td", {
+    style: td
+  }, c.parte === "reserva" ? "Reserva" : "Saldo"), /*#__PURE__*/React.createElement("td", {
+    style: {
+      ...td,
+      whiteSpace: "nowrap"
+    }
+  }, c.fecha || "—"), /*#__PURE__*/React.createElement("td", {
+    style: num
+  }, mostrarPlata(c.monto, c.moneda)), /*#__PURE__*/React.createElement("td", {
+    style: {
+      ...num,
+      fontWeight: 800,
+      color: c.falta < 0 ? "#f87171" : "#fbbf24"
+    }
+  }, mostrarPlata(c.falta, c.moneda), c.falta < 0 && etiqueta("De más", "#f87171")), /*#__PURE__*/React.createElement("td", {
+    style: num
+  }, c.falta > 0 ? /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    onClick: () => onAsociar([c])
+  }, "Asociar") : /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    variant: "danger",
+    onClick: () => onQuitarCobro(c)
+  }, "Quitar y rehacer"))))) : movs.length === 0 ? vacio(tab === "confirmar" ? "No hay ingresos por confirmar." : "Todavía no hay ingresos confirmados.") : tabla([["Fecha"], ["Cuenta"], ["Concepto"], ["Registrado", 1], ...(tab === "confirmar" ? [["¿Cuánto recibió?", 1]] : [["Recibió", 1], ["Diferencia", 1]]), ["", 1]], movs.map(m => {
+    const dif = (m.recibidoMonto != null ? m.recibidoMonto : m.monto) - m.monto;
+    return /*#__PURE__*/React.createElement("tr", {
+      key: m.id
+    }, /*#__PURE__*/React.createElement("td", {
+      style: {
+        ...td,
+        whiteSpace: "nowrap"
+      }
+    }, m.fecha), /*#__PURE__*/React.createElement("td", {
+      style: {
+        ...td,
+        fontWeight: 700
+      }
+    }, nombreCuenta(m.cuentaId)), /*#__PURE__*/React.createElement("td", {
+      style: {
+        ...td,
+        minWidth: 180
+      }
+    }, m.desc), /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, mostrarPlata(m.monto, m.moneda)), tab === "confirmar" ? /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, /*#__PURE__*/React.createElement(FilaConfirmar, {
+      key: m.id + m.monto,
+      m: m,
+      onRecibido: n => cambiar(m, {
+        recibido: true,
+        recibidoMonto: n,
+        recibidoFecha: today()
+      })
+    })) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, mostrarPlata(m.monto + dif, m.moneda)), /*#__PURE__*/React.createElement("td", {
+      style: {
+        ...num,
+        fontWeight: 700,
+        color: Math.abs(dif) > margenPlata(m.moneda) ? "#f87171" : "#4ade80"
+      }
+    }, Math.abs(dif) > margenPlata(m.moneda) ? mostrarPlata(dif, m.moneda) : "Coincide")), /*#__PURE__*/React.createElement("td", {
+      style: num
+    }, tab === "ok" ? /*#__PURE__*/React.createElement(Btn, {
+      small: true,
+      variant: "ghost",
+      onClick: () => cambiar(m, {
+        recibido: null,
+        recibidoMonto: null,
+        recibidoFecha: null
+      })
+    }, "Desconfirmar") : deApp.has(m.id) && /*#__PURE__*/React.createElement(Btn, {
+      small: true,
+      variant: "ghost",
+      onClick: () => {
+        if (window.confirm("¿Quitar la cuenta de \"" + m.desc + "\"? El cobro vuelve a \"Sin cuenta\".")) onMovimientos(quitarMovimiento(movimientos, m));
+      }
+    }, "Cambiar cuenta")));
+  })));
 }
 function ViajesView({
   clients = [],
@@ -9522,12 +10829,12 @@ function ViajesView({
   onDeleteViaje,
   onUpdateOrder,
   finanzas = {},
-  onSaveFinanzas
+  onSaveFinanzas,
+  onIrCierres,
+  onPago
 }) {
   const [showNew, setShowNew] = useState(false);
   const [selected, setSelected] = useState(null); // viaje id detail view
-  const [pagoModal, setPagoModal] = useState(null);
-  const [showCierre, setShowCierre] = useState(false);
   const [newName, setNewName] = useState("");
   const [printClient, setPrintClient] = useState(null);
   const [newFecha, setNewFecha] = useState(today());
@@ -9539,7 +10846,7 @@ function ViajesView({
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-  }, [selected, showCierre]);
+  }, [selected]);
   const [editItem, setEditItem] = useState(null); // {orderId, item}
 
   const usd = n => n != null ? `U$D ${parseFloat(n).toFixed(0)}` : "—";
@@ -9575,7 +10882,7 @@ function ViajesView({
   const unassigned = allArrivedItems.filter(i => !i.viajeId || !viajeIds.has(i.viajeId));
   const viajeStats = items => {
     const costoUSD = items.filter(i => i.costo != null).reduce((a, i) => a + i.costo, 0);
-    const envioUSD = items.filter(i => i.peso != null).reduce((a, i) => a + i.peso * USD_POR_KG, 0);
+    const envioUSD = items.filter(i => i.peso != null && !i.sinFlete).reduce((a, i) => a + i.peso * USD_POR_KG, 0);
     const priceUSDtot = items.reduce((a, i) => a + (i.priceUSD != null ? i.priceUSD : i.price / ARS_TO_USD), 0);
     const reservaUSDtot = items.reduce((a, i) => a + (i.reservaUSD != null ? i.reservaUSD : i.reserva / ARS_TO_USD), 0);
     const saldoUSDtot = items.reduce((a, i) => a + (i.pagado ? 0 : (i.priceUSD != null ? i.priceUSD : i.price / ARS_TO_USD) - (i.reservaUSD != null ? i.reservaUSD : i.reserva / ARS_TO_USD)), 0);
@@ -9672,13 +10979,6 @@ function ViajesView({
       marginTop: 4
     }
   }, info));
-  if (showCierre) return /*#__PURE__*/React.createElement(CierresMensualesView, {
-    viajes: viajes,
-    orders: orders,
-    viajeItems: viajeItems,
-    viajeStats: viajeStats,
-    onBack: () => setShowCierre(false)
-  });
   if (selected && detailViaje) return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
@@ -9854,7 +11154,7 @@ function ViajesView({
     let lastClient = null;
     sorted.forEach((item, idx) => {
       const priceUSD = item.priceUSD != null ? item.priceUSD : item.price / ARS_TO_USD;
-      const costoEnvio = item.peso != null ? item.peso * USD_POR_KG : null;
+      const costoEnvio = item.sinFlete ? 0 : item.peso != null ? item.peso * USD_POR_KG : null;
       const gan = item.costo != null || costoEnvio != null ? priceUSD - (item.costo || 0) - (costoEnvio || 0) : null;
       const isFirst = item.clientName !== lastClient;
       const clientItems = sorted.filter(i => i.clientName === item.clientName);
@@ -10066,31 +11366,7 @@ function ViajesView({
           flexWrap: "wrap"
         }
       }, /*#__PURE__*/React.createElement("button", {
-        onClick: () => {
-          const order = orders.find(o => o.id === item.orderId);
-          if (!order) return;
-          if (!item.pagado && (finanzas.cuentas || []).length > 0) {
-            setPagoModal({
-              orderId: item.orderId,
-              item
-            });
-          } else {
-            const updatedItems = order.items.map(i => i.id === item.id ? {
-              ...i,
-              pagado: !i.pagado,
-              finMovId: null
-            } : i);
-            onUpdateOrder(item.orderId, {
-              items: updatedItems
-            });
-            if (item.pagado && item.finMovId && onSaveFinanzas) {
-              onSaveFinanzas({
-                ...finanzas,
-                movimientos: (finanzas.movimientos || []).filter(m => m.id !== item.finMovId)
-              });
-            }
-          }
-        },
+        onClick: () => onPago(item.orderId, item.id),
         style: {
           ...s,
           fontSize: 10,
@@ -10109,7 +11385,8 @@ function ViajesView({
           if (!order) return;
           const updatedItems = order.items.map(i => i.id === item.id ? {
             ...i,
-            entregado: !i.entregado
+            entregado: !i.entregado,
+            fechaEntrega: i.entregado ? null : today()
           } : i);
           onUpdateOrder(item.orderId, {
             items: updatedItems
@@ -10214,13 +11491,6 @@ function ViajesView({
     items: printClient.items,
     viajeName: detailViaje?.name || "",
     onClose: () => setPrintClient(null)
-  }), pagoModal && /*#__PURE__*/React.createElement(PagoModal, {
-    pagoModal: pagoModal,
-    finanzas: finanzas,
-    orders: orders,
-    onUpdateOrder: onUpdateOrder,
-    onSaveFinanzas: onSaveFinanzas,
-    onClose: () => setPagoModal(null)
   }), editItem && /*#__PURE__*/React.createElement(EditItemModal, {
     item: editItem.item,
     orderId: editItem.orderId,
@@ -10278,13 +11548,13 @@ function ViajesView({
       marginTop: 4
     }
   }, viajes.length, " viaje", viajes.length !== 1 ? "s" : "", " · ", unassigned.length, " producto", unassigned.length !== 1 ? "s" : "", " llegados sin asignar")), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setShowCierre(p => !p),
+    onClick: onIrCierres,
     style: {
       ...s,
       fontSize: 13,
       fontWeight: 700,
-      background: showCierre ? "rgba(99,102,241,0.2)" : "rgba(99,102,241,0.08)",
-      border: showCierre ? "1px solid #6366f1" : "1px solid rgba(99,102,241,0.3)",
+      background: "rgba(99,102,241,0.08)",
+      border: "1px solid rgba(99,102,241,0.3)",
       borderRadius: 10,
       padding: "10px 18px",
       cursor: "pointer",
@@ -10293,7 +11563,7 @@ function ViajesView({
       alignItems: "center",
       gap: 6
     }
-  }, "📅 ", showCierre ? "Ver viajes" : "Cierres mensuales"), /*#__PURE__*/React.createElement("button", {
+  }, "📅 Cierres mensuales"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowNew(true),
     style: {
       ...s,
@@ -11030,6 +12300,459 @@ function CatalogoView({
   }), editing ? "Guardar cambios" : "Agregar al catálogo"))));
 }
 
+// ─── HISTORIAL DE CAMBIOS (quién hizo qué) ────────────────────────────────────
+// Si el programa de escritorio define window.gdUsuario (usuario de Windows), se usa ese nombre.
+// Si no, se usa el nombre elegido una vez en esta PC.
+const usuarioWindows = () => typeof window.gdUsuario === "string" ? window.gdUsuario.trim() : "";
+const getUsuario = () => {
+  if (usuarioWindows()) return usuarioWindows();
+  try {
+    return localStorage.getItem("gadigital_usuario") || "";
+  } catch (e) {
+    return "";
+  }
+};
+const setUsuarioPC = n => {
+  try {
+    localStorage.setItem("gadigital_usuario", n);
+  } catch (e) {}
+};
+const ID_PC = (() => {
+  try {
+    var x = localStorage.getItem("gadigital_pc");
+    if (!x) {
+      x = uid();
+      localStorage.setItem("gadigital_pc", x);
+    }
+    return x;
+  } catch (e) {
+    return uid();
+  }
+})();
+const registrarCambios = lista => {
+  if (!_db || !lista.length) return;
+  const sv = typeof firebase !== "undefined" && firebase.database && firebase.database.ServerValue;
+  lista.forEach(c => {
+    const id = uid();
+    const p = _db.ref("gadigital/appdata/historial/" + id).set({
+      ...dbClean(c),
+      id,
+      ts: sv ? sv.TIMESTAMP : Date.now(),
+      usuario: getUsuario() || "Sin nombre",
+      pc: ID_PC
+    });
+    if (p && p.catch) p.catch(e => console.error("No se pudo guardar el historial:", e));
+  });
+};
+const dbListenHistorial = (cb, onError) => {
+  if (!_db) return function () {};
+  const r = _db.ref("gadigital/appdata/historial").orderByKey().limitToLast(500);
+  const f = r.on("value", s => cb(toArr(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0))), onError);
+  return () => r.off("value", f);
+};
+
+// Compara un pedido antes y después, y devuelve los cambios en palabras
+const ESTADOS_ITEM = [["llegado", "llegó a Argentina"], ["enMiami", "en Miami"], ["pedidoOnline", "pedido online"], ["enBarco", "en barco"], ["enAvion", "en avión"]];
+const cambiosDePedido = (antes, despues, cliente, viajes) => {
+  const usd = n => "U$D " + (+n).toLocaleString("es-AR", {
+    maximumFractionDigits: 2
+  });
+  const plata = (i, k) => i[k + "USD"] != null ? usd(i[k + "USD"]) : ars(i[k] || 0);
+  const o = v => v == null || v === "" ? "vacío" : v;
+  const viaje = id => {
+    const v = viajes.find(x => x.id === id);
+    return v ? v.name : "un viaje eliminado";
+  };
+  const A = {},
+    out = [];
+  (antes.items || []).forEach(i => {
+    A[i.id] = i;
+  });
+  (despues.items || []).forEach(n => {
+    const a = A[n.id];
+    delete A[n.id];
+    if (!a) {
+      out.push({
+        tipo: "alta",
+        cliente,
+        producto: n.desc,
+        detalle: ["Agregó el producto (" + plata(n, "price") + ")"]
+      });
+      return;
+    }
+    const det = [];
+    let tipo = "edicion";
+    if (!!a.cancelado !== !!n.cancelado) {
+      tipo = "cancelacion";
+      det.push(n.cancelado ? "Canceló el producto" : "Reactivó el producto");
+    } else {
+      const nuevo = ESTADOS_ITEM.filter(e => !a[e[0]] && n[e[0]]),
+        quitado = ESTADOS_ITEM.filter(e => a[e[0]] && !n[e[0]]);
+      if (nuevo.length) {
+        tipo = "estado";
+        det.push("Estado: " + nuevo.map(e => e[1]).join(", "));
+      } else if (quitado.length) {
+        tipo = "estado";
+        det.push("Quitó el estado: " + quitado.map(e => e[1]).join(", "));
+      }
+    }
+    if (!!a.entregado !== !!n.entregado) {
+      tipo = "estado";
+      det.push(n.entregado ? "Marcó como entregado" : "Quitó la marca de entregado");
+    } else if (o(a.fechaEntrega) !== o(n.fechaEntrega)) det.push("Fecha de entrega: " + o(a.fechaEntrega) + " → " + o(n.fechaEntrega));
+    if (!!a.pagado !== !!n.pagado) {
+      tipo = "pago";
+      det.push(n.pagado ? "Marcó como pagado" : "Quitó la marca de pagado");
+    } else if (o(a.fechaPago) !== o(n.fechaPago)) {
+      tipo = "pago";
+      det.push("Fecha de pago: " + o(a.fechaPago) + " → " + o(n.fechaPago));
+    }
+    [["price", "Precio"], ["reserva", "Reserva"]].forEach(([k, l]) => {
+      if (plata(a, k) !== plata(n, k)) det.push(l + ": " + plata(a, k) + " → " + plata(n, k));
+    });
+    if (o(a.costo) !== o(n.costo)) det.push("Costo: " + (a.costo != null ? usd(a.costo) : "vacío") + " → " + (n.costo != null ? usd(n.costo) : "vacío"));
+    [["peso", "Peso (kg)"], ["desc", "Nombre"], ["nota", "Nota"], ["medioEnvio", "Debe viajar en"]].forEach(([k, l]) => {
+      if (o(a[k]) !== o(n[k])) det.push(l + ": " + o(a[k]) + " → " + o(n[k]));
+    });
+    if ((a.cantidad || 1) !== (n.cantidad || 1)) det.push("Cantidad: " + (a.cantidad || 1) + " → " + (n.cantidad || 1));
+    if (!!a.sinFlete !== !!n.sinFlete) det.push(n.sinFlete ? "Marcó sin costo de flete" : "Volvió a contar el flete");
+    if (o(a.fechaVenta) !== o(n.fechaVenta)) det.push("Fecha de venta: " + o(a.fechaVenta) + " → " + o(n.fechaVenta));
+    if ((a.viajeId || null) !== (n.viajeId || null)) det.push(n.viajeId ? "Asignó al viaje " + viaje(n.viajeId) : "Quitó del viaje " + viaje(a.viajeId));
+    if (det.length) out.push({
+      tipo,
+      cliente,
+      producto: n.desc,
+      detalle: det
+    });
+  });
+  Object.values(A).forEach(i => out.push({
+    tipo: "cancelacion",
+    cliente,
+    producto: i.desc,
+    detalle: ["Eliminó el producto (" + plata(i, "price") + ")"]
+  }));
+  return out;
+};
+const cambiosDeFinanzas = (antes, ahora) => {
+  const out = [],
+    plata = x => x.moneda === "ARS" ? ars(x.monto) : "U$D " + x.monto;
+  const comparar = (k, texto) => {
+    const A = toArr(antes[k]),
+      B = toArr(ahora[k]),
+      ia = new Set(A.map(x => x.id)),
+      ib = new Set(B.map(x => x.id));
+    B.filter(x => !ia.has(x.id)).forEach(x => out.push({
+      tipo: "finanzas",
+      detalle: [texto(x, true)]
+    }));
+    A.filter(x => !ib.has(x.id)).forEach(x => out.push({
+      tipo: "finanzas",
+      detalle: [texto(x, false)]
+    }));
+  };
+  comparar("cierresGanancia", (x, a) => (a ? "Cerró " : "Reabrió ") + nombreMes(x.mes));
+  comparar("gastos", (x, a) => (a ? "Cargó" : "Borró") + " el egreso " + x.desc + " (" + plata(x) + ") de " + nombreMes(x.mes));
+  comparar("cuentas", (x, a) => (a ? "Creó" : "Eliminó") + " la cuenta " + x.nombre);
+  comparar("movimientos", (x, a) => (a ? "Cargó" : "Borró") + " un movimiento: " + x.desc + " (" + (x.tipo === "salida" ? "-" : "+") + plata(x) + ")");
+  comparar("cierres", (x, a) => (a ? "Guardó" : "Borró") + " los saldos de " + nombreMes(x.mes));
+  toArr(ahora.movimientos).forEach(m => {
+    const v = toArr(antes.movimientos).find(x => x.id === m.id);
+    if (!v) return;
+    if (!!v.recibido !== !!m.recibido) out.push({
+      tipo: "pago",
+      detalle: [m.recibido ? "Confirmó como recibido: " + m.desc + " (" + mostrarPlata(m.recibidoMonto, m.moneda) + ")" : "Quitó la confirmación de: " + m.desc]
+    });else if (toArr(v.cobros).length !== toArr(m.cobros).length) out.push({
+      tipo: "pago",
+      detalle: ["Cambió los productos asociados al ingreso " + m.desc]
+    });
+  });
+  toArr(ahora.gastos).forEach(g => {
+    const v = toArr(antes.gastos).find(x => x.id === g.id);
+    if (v && v.monto !== g.monto) out.push({
+      tipo: "finanzas",
+      detalle: ["Cambió el egreso " + g.desc + " de " + nombreMes(g.mes) + ": " + plata(v) + " → " + plata(g)]
+    });
+  });
+  const crit = {
+    venta: "venta",
+    pago: "pago",
+    entrega: "entrega",
+    llegada: "llegada"
+  };
+  toArr(ahora.parametros).forEach(p => {
+    const v = toArr(antes.parametros).find(x => x.id === p.id) || {};
+    const det = [];
+    if (p.id === "control") {
+      if ((p.desde || null) !== (v.desde || null)) det.push("Los cobros ahora se controlan " + (p.desde ? "desde el " + p.desde : "completos"));
+    } else if (p.id === "general") {
+      if (p.criterio !== v.criterio) det.push("Los cierres ahora cuentan por fecha de " + crit[p.criterio]);
+    } else {
+      if (p.kg !== v.kg) det.push(nombreMes(p.id) + ": valor del kg " + (v.kg || USD_POR_KG) + " → " + p.kg);
+      if (p.tc !== v.tc) det.push(nombreMes(p.id) + ": pesos por dólar " + (v.tc || ARS_TO_USD) + " → " + p.tc);
+    }
+    if (det.length) out.push({
+      tipo: "finanzas",
+      detalle: det
+    });
+  });
+  return out;
+};
+function NombreModal({
+  onSave,
+  onClose
+}) {
+  const [n, setN] = useState(getUsuario());
+  const ok = n.trim().length > 0;
+  const guardar = () => ok && onSave(n.trim());
+  return /*#__PURE__*/React.createElement(Modal, {
+    title: "¿Quién usa esta PC?",
+    onClose: onClose,
+    lockBackdrop: true
+  }, /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "'Sora',sans-serif",
+      fontSize: 13,
+      color: "#94a3b8",
+      lineHeight: 1.6,
+      margin: "0 0 14px"
+    }
+  }, "Este nombre va a aparecer en el listado de cambios junto a lo que se haga desde esta PC."), /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: "block",
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: lbl
+  }, "Nombre"), /*#__PURE__*/React.createElement("input", {
+    style: inp,
+    value: n,
+    maxLength: 40,
+    autoFocus: true,
+    onChange: e => setN(e.target.value),
+    onKeyDown: e => e.key === "Enter" && guardar()
+  })), /*#__PURE__*/React.createElement(Btn, {
+    disabled: !ok,
+    onClick: guardar,
+    style: {
+      width: "100%",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: "check",
+    size: 14
+  }), "Guardar"));
+}
+function CambiosView({
+  historial,
+  error,
+  vistoHasta,
+  onCambiarNombre
+}) {
+  const [tipo, setTipo] = useState("todos"),
+    [quien, setQuien] = useState("todos"),
+    [busq, setBusq] = useState(""),
+    [cuantos, setCuantos] = useState(100);
+  const s = {
+    fontFamily: "'Sora',sans-serif"
+  };
+  const TIPOS = {
+    pago: ["Pagos", "#4ade80"],
+    cancelacion: ["Cancelados y eliminados", "#f87171"],
+    estado: ["Estados", "#fbbf24"],
+    alta: ["Altas", "#60a5fa"],
+    edicion: ["Ediciones", "#a78bfa"],
+    finanzas: ["Finanzas", "#34d399"],
+    otros: ["Otros", "#94a3b8"]
+  };
+  const usuarios = Array.from(new Set(historial.map(h => h.usuario))).sort();
+  const lista = historial.filter(h => (tipo === "todos" || h.tipo === tipo) && (quien === "todos" || h.usuario === quien) && coincideBusqueda([h.usuario, h.cliente, h.producto, ...toArr(h.detalle)].filter(Boolean).join(" "), busq));
+  let ultimoDia = "";
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 900,
+      margin: "0 auto"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      gap: 12,
+      flexWrap: "wrap",
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      ...s,
+      fontSize: 22,
+      fontWeight: 800,
+      color: "#e2e8f0",
+      margin: 0
+    }
+  }, "🕘 Cambios"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 12,
+      color: "#94a3b8",
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, "Esta PC: ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: "#e2e8f0"
+    }
+  }, getUsuario() || "Sin nombre"), !usuarioWindows() && /*#__PURE__*/React.createElement(Btn, {
+    small: true,
+    variant: "ghost",
+    onClick: onCambiarNombre
+  }, "Cambiar nombre"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    "aria-label": "Buscar cambios",
+    style: {
+      ...inp,
+      flex: "2 1 220px",
+      width: "auto"
+    },
+    value: busq,
+    onChange: e => setBusq(e.target.value),
+    placeholder: "Buscar clienta, producto o cambio..."
+  }), /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Tipo de cambio",
+    style: {
+      ...inp,
+      flex: "1 1 150px",
+      width: "auto"
+    },
+    value: tipo,
+    onChange: e => setTipo(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "todos"
+  }, "Todos los cambios"), Object.keys(TIPOS).map(k => /*#__PURE__*/React.createElement("option", {
+    key: k,
+    value: k
+  }, TIPOS[k][0]))), /*#__PURE__*/React.createElement("select", {
+    "aria-label": "Persona",
+    style: {
+      ...inp,
+      flex: "1 1 130px",
+      width: "auto"
+    },
+    value: quien,
+    onChange: e => setQuien(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "todos"
+  }, "Todas las personas"), usuarios.map(u => /*#__PURE__*/React.createElement("option", {
+    key: u,
+    value: u
+  }, u)))), error && /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 13,
+      color: "#f87171",
+      marginBottom: 14
+    }
+  }, "No se pudo leer el historial. Revisá la conexión y los permisos de Firebase."), lista.length === 0 && !error && /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...s,
+      fontSize: 13,
+      color: "#94a3b8",
+      padding: "40px 0",
+      textAlign: "center"
+    }
+  }, historial.length ? "No hay cambios que coincidan." : "Todavía no hay cambios registrados. Van a aparecer acá a partir de ahora."), lista.slice(0, cuantos).map(h => {
+    const f = new Date(h.ts),
+      dia = f.toLocaleDateString("es-AR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }),
+      cab = dia !== ultimoDia;
+    ultimoDia = dia;
+    const t = TIPOS[h.tipo] || TIPOS.otros,
+      nuevo = h.pc !== ID_PC && h.ts > vistoHasta;
+    return /*#__PURE__*/React.createElement(React.Fragment, {
+      key: h.id
+    }, cab && /*#__PURE__*/React.createElement("h3", {
+      style: {
+        ...s,
+        fontSize: 12,
+        fontWeight: 700,
+        color: "#94a3b8",
+        margin: "18px 0 8px"
+      }
+    }, dia), /*#__PURE__*/React.createElement("div", {
+      style: {
+        ...s,
+        display: "flex",
+        gap: 14,
+        padding: "11px 15px",
+        marginBottom: 6,
+        borderRadius: 12,
+        background: nuevo ? "rgba(99,102,241,0.14)" : "#1a1d2e",
+        border: "1px solid " + (nuevo ? "rgba(99,102,241,0.5)" : "#2a2d3e")
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 12,
+        color: "#94a3b8",
+        flexShrink: 0,
+        paddingTop: 1
+      }
+    }, f.toLocaleTimeString("es-AR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        minWidth: 0,
+        overflowWrap: "anywhere"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13,
+        color: "#e2e8f0",
+        lineHeight: 1.5
+      }
+    }, /*#__PURE__*/React.createElement("b", null, h.usuario), (h.producto || h.cliente) && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "#94a3b8"
+      }
+    }, " · ", [h.producto, h.cliente].filter(Boolean).join(" · ")), nuevo && /*#__PURE__*/React.createElement("span", {
+      style: {
+        marginLeft: 8,
+        fontSize: 10,
+        fontWeight: 700,
+        color: "#a5b4fc"
+      }
+    }, "NUEVO")), toArr(h.detalle).map((d, i) => /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        fontSize: 13,
+        fontWeight: 600,
+        color: t[1],
+        marginTop: 2
+      }
+    }, h.deshecho ? h.deshecho + ": " : "", d)))));
+  }), lista.length > cuantos && /*#__PURE__*/React.createElement(Btn, {
+    variant: "ghost",
+    onClick: () => setCuantos(c => c + 100),
+    style: {
+      width: "100%",
+      justifyContent: "center",
+      marginTop: 8
+    }
+  }, "Ver más"));
+}
+
 // ─── APP ROOT ────────────────────────────────────────────────────────────────
 function App() {
   // All useState hooks FIRST (React rules)
@@ -11042,6 +12765,22 @@ function App() {
   const [showNumeros, setShowNumeros] = useState(false);
   const [showCuentas, setShowCuentas] = useState(false);
   const [showOpciones, setShowOpciones] = useState(false);
+  const [showCambios, setShowCambios] = useState(false);
+  const [historial, setHistorial] = useState([]);
+  const [historialError, setHistorialError] = useState(false);
+  const [pedirNombre, setPedirNombre] = useState(!getUsuario());
+  const [vistoHasta, setVistoHasta] = useState(() => {
+    try {
+      var v = parseFloat(localStorage.getItem("gadigital_cambios_visto"));
+      if (!v) {
+        v = Date.now();
+        localStorage.setItem("gadigital_cambios_visto", String(v));
+      }
+      return v;
+    } catch (e) {
+      return Date.now();
+    }
+  });
   const [configPendiente, setConfigPendiente] = useState(null); // config nueva llegada desde otra PC
   const [updInfo, setUpdInfo] = useState(null); // {build, notes} cuando hay una versión nueva publicada
   const [updBusy, setUpdBusy] = useState(false);
@@ -11055,6 +12794,14 @@ function App() {
     movimientos: [],
     cierres: []
   });
+  const [showCobros, setShowCobros] = useState(false);
+  const [asociando, setAsociando] = useState(null); // {cobros, pago}
+  const cobros = React.useMemo(() => calcularCobros({
+    orders,
+    clients,
+    viajes,
+    finanzas
+  }), [orders, clients, viajes, finanzas]);
   const [syncing, setSyncing] = useState(false);
   const skipFinanzas = useRef(0);
   const [lastSaved, setLastSaved] = useState(null);
@@ -11147,7 +12894,7 @@ function App() {
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-  }, [showPlanilla, showViajes, showCatalogo, showCuentas, showOpciones, showNumeros, selectedClient && selectedClient.id]);
+  }, [showPlanilla, showViajes, showCatalogo, showCuentas, showOpciones, showNumeros, showCambios, showCobros, selectedClient && selectedClient.id]);
 
   // useEffect AFTER all useState hooks
   useEffect(() => {
@@ -11194,6 +12941,12 @@ function App() {
         });
         dbListenCatalogo(function (arr) {
           setCatalogo(arr);
+        });
+        dbListenHistorial(function (arr) {
+          setHistorialError(false);
+          setHistorial(arr);
+        }, function () {
+          setHistorialError(true);
         });
         dbListenFinanzas(function (data) {
           setFinanzas(data || {
@@ -11252,7 +13005,8 @@ function App() {
         clients: clients,
         orders: orders,
         viajes: viajes,
-        catalogo: catalogo
+        catalogo: catalogo,
+        finanzas: finanzas
       };
       var ts = (localStorage.getItem("gadigital_bk_ts") || "backup").replace(/[/:, ]/g, "-");
       var blob = new Blob([JSON.stringify(nd, null, 2)], {
@@ -11319,6 +13073,7 @@ function App() {
   };
   const saveFinanzas = function (data) {
     var prevFin = finanzas;
+    registrarCambios(cambiosDeFinanzas(prevFin, data));
     setFinanzas(data);
     try {
       localStorage.setItem("gadigital_bk_finanzas", JSON.stringify(data));
@@ -11371,6 +13126,7 @@ function App() {
       color: "#64748b"
     }
   }, "Conectando..."));
+  const nombreDe = id => (clients.find(c => c.id === id) || {}).name || "";
   const addClient = ({
     name,
     phone,
@@ -11384,6 +13140,11 @@ function App() {
       note,
       createdAt: today()
     }], prev);
+    registrarCambios([{
+      tipo: "alta",
+      cliente: name,
+      detalle: ["Creó la clienta"]
+    }]);
     setShowNewClient(false);
     notify("✓ Clienta creada");
   };
@@ -11399,6 +13160,11 @@ function App() {
       phone,
       note
     } : c), prev);
+    registrarCambios([{
+      tipo: "edicion",
+      cliente: name,
+      detalle: ["Editó los datos de la clienta" + (name !== selectedClient.name ? " (antes: " + selectedClient.name + ")" : "")]
+    }]);
     setSelectedClient(p => ({
       ...p,
       name,
@@ -11411,6 +13177,11 @@ function App() {
   const deleteClient = id => {
     var pc = clients,
       po = orders;
+    registrarCambios([{
+      tipo: "cancelacion",
+      cliente: nombreDe(id),
+      detalle: ["Eliminó la clienta y sus " + po.filter(o => o.clientId === id).length + " pedido(s)"]
+    }]);
     saveClients(pc.filter(c => c.id !== id), pc);
     saveOrders(po.filter(o => o.clientId !== id), po);
     if (selectedClient?.id === id) setSelectedClient(null);
@@ -11419,6 +13190,10 @@ function App() {
   const addOrder = (items, nota = "") => {
     const tp = items.reduce((a, i) => a + i.price, 0),
       tr = items.reduce((a, i) => a + i.reserva, 0);
+    items = items.map(i => ({
+      ...i,
+      fechaVenta: today()
+    }));
     var prev = orders;
     saveOrders([...prev, {
       id: uid(),
@@ -11431,6 +13206,11 @@ function App() {
       totalReserva: tr,
       totalSaldo: tp - tr
     }], prev);
+    registrarCambios(cambiosDePedido({
+      items: []
+    }, {
+      items
+    }, selectedClient.name, viajes));
     var movNuevos = [];
     items.forEach(function (item) {
       if (item.cuentaReservaId) {
@@ -11439,7 +13219,13 @@ function App() {
         if (monto > 0) {
           var d = new Date();
           movNuevos.push({
-            id: String(Date.now() + Math.random()),
+            id: uid(),
+            cobros: [{
+              itemId: item.id,
+              parte: "reserva",
+              cubre: monto,
+              moneda: moneda
+            }],
             cuentaId: item.cuentaReservaId,
             tipo: "entrada",
             monto: monto,
@@ -11458,6 +13244,131 @@ function App() {
     setShowNewOrder(false);
     notify("✓ Pedido guardado");
   };
+  // Al desmarcar un pago se quita también su ingreso, para no contarlo dos veces
+  const soltarPagos = (antes, despues) => {
+    var A = {};
+    (antes.items || []).forEach(i => {
+      A[i.id] = i;
+    });
+    var movs = toArr(finanzas.movimientos),
+      cambio = false;
+    (despues.items || []).forEach(n => {
+      if (!A[n.id] || !A[n.id].pagado || n.pagado) return;
+      var c = cobros.find(x => x.key === n.id + "|saldo");
+      if (c && c.links.length) {
+        movs = quitarCobro(movs, c);
+        cambio = true;
+      }
+    });
+    if (cambio) saveFinanzas({
+      ...finanzas,
+      movimientos: movs
+    });
+  };
+  const marcarPago = (orderId, itemId, pagado, fecha) => {
+    var o = orders.find(x => x.id === orderId);
+    if (!o) return;
+    var items = o.items.map(i => i.id === itemId ? {
+      ...i,
+      pagado: pagado,
+      fechaPago: pagado ? fecha || today() : null
+    } : i);
+    updateOrder(orderId, {
+      items: items,
+      totalSaldo: items.reduce((a, i) => a + (i.pagado ? 0 : (i.price || 0) - (i.reserva || 0)), 0)
+    });
+  };
+  const pedirPago = (orderId, itemId) => {
+    var o = orders.find(x => x.id === orderId),
+      item = o && o.items.find(i => i.id === itemId);
+    if (!item) return;
+    if (item.pagado) {
+      var c = cobros.find(x => x.key === itemId + "|saldo");
+      if (c && c.links.length && !window.confirm("Al desmarcar el pago también se quita su ingreso de la cuenta. ¿Continuar?")) return;
+      marcarPago(orderId, itemId, false);
+      return;
+    }
+    var monto = saldoDeItem(item),
+      moneda = item.priceUSD != null ? "USD" : "ARS";
+    if (monto <= margenPlata(moneda) || !toArr(finanzas.cuentas).length) {
+      marcarPago(orderId, itemId, true);
+      return;
+    }
+    setAsociando({
+      pago: true,
+      cobros: [{
+        key: itemId + "|saldo",
+        itemId,
+        orderId,
+        clienteId: o.clientId,
+        cliente: nombreDe(o.clientId),
+        producto: item.desc || "",
+        parte: "saldo",
+        moneda,
+        monto,
+        falta: monto,
+        links: []
+      }]
+    });
+  };
+  const asociarCobros = (lista, res) => {
+    var movs = toArr(finanzas.movimientos),
+      nuevos = [];
+    if (res.tipo === "existente") {
+      var resto = res.libre,
+        links = [];
+      lista.forEach(c => {
+        var x = Math.min(resto, c.falta);
+        if (x > margenPlata(c.moneda)) {
+          links.push({
+            itemId: c.itemId,
+            parte: c.parte,
+            cubre: x,
+            moneda: c.moneda,
+            externo: true
+          });
+          resto -= x;
+        }
+      });
+      movs = movs.map(m => m.id === res.movId ? {
+        ...m,
+        cobros: [...toArr(m.cobros), ...links]
+      } : m);
+    } else {
+      // Un ingreso por clienta, como la transferencia que hizo
+      var grupos = {},
+        uno = lista.length === 1;
+      lista.forEach(c => {
+        (grupos[c.clienteId] = grupos[c.clienteId] || []).push(c);
+      });
+      Object.values(grupos).forEach(g => {
+        var cs = g.map(c => ({
+          itemId: c.itemId,
+          parte: c.parte,
+          cubre: uno ? res.cubre : c.falta,
+          moneda: c.moneda
+        }));
+        var suma = cs.reduce((a, c) => a + c.cubre, 0);
+        nuevos.push({
+          id: uid(),
+          cuentaId: res.cuentaId,
+          tipo: "entrada",
+          moneda: res.moneda,
+          monto: res.monto * suma / res.cubre,
+          fecha: res.fecha,
+          mes: mesDeFecha(res.fecha),
+          cobros: cs,
+          desc: g.length === 1 ? (g[0].parte === "reserva" ? "Reserva " : "Pago ") + g[0].cliente + " — " + g[0].producto.substring(0, 30) : "Cobro " + g[0].cliente + " (" + g.length + " cobros)"
+        });
+      });
+    }
+    saveFinanzas({
+      ...finanzas,
+      movimientos: [...movs, ...nuevos]
+    });
+  };
+  const desdeCobros = (toArr(finanzas.parametros).find(p => p.id === "control") || {}).desde || null;
+  const cobrosSinCuenta = cobros.filter(c => Math.abs(c.falta) > margenPlata(c.moneda) && (!parseFechaAR(desdeCobros) || !parseFechaAR(c.fecha) || parseFechaAR(c.fecha) >= parseFechaAR(desdeCobros))).length;
   const updateOrder = (id, patch) => {
     // Caso especial: registrar pago en cuenta corriente del cliente
     if (id.startsWith("__client_pago__")) {
@@ -11470,16 +13381,24 @@ function App() {
         ...c,
         pagos: newPagos
       } : c), prev);
+      registrarCambios([{
+        tipo: "pago",
+        cliente: nombreDe(clientId),
+        detalle: ["Registró un pago de " + (nuevoPago.moneda === "ARS" ? ars(nuevoPago.monto) : "U$D " + nuevoPago.monto)]
+      }]);
       return;
     }
     var prev = orders;
     var antes = prev.find(o => o.id === id);
     if (antes) {
+      patch = completarItems(antes, patch);
       var despues = {
         ...antes,
         ...patch
       };
+      soltarPagos(antes, despues);
       if (JSON.stringify(despues) !== JSON.stringify(antes)) {
+        registrarCambios(cambiosDePedido(antes, despues, nombreDe(antes.clientId), viajes));
         undoStack.current.push({
           id: id,
           antes: antes
@@ -11514,6 +13433,11 @@ function App() {
       id: h.id,
       antes: actual
     });
+    soltarPagos(actual, h.antes);
+    registrarCambios(cambiosDePedido(actual, h.antes, nombreDe(actual.clientId), viajes).map(c => ({
+      ...c,
+      deshecho: "Deshizo"
+    })));
     saveOrders(prev.map(o => o.id === h.id ? h.antes : o), prev);
     setHistTick(function (n) {
       return n + 1;
@@ -11538,6 +13462,11 @@ function App() {
       id: h.id,
       antes: actual
     });
+    soltarPagos(actual, h.antes);
+    registrarCambios(cambiosDePedido(actual, h.antes, nombreDe(actual.clientId), viajes).map(c => ({
+      ...c,
+      deshecho: "Rehízo"
+    })));
     saveOrders(prev.map(o => o.id === h.id ? h.antes : o), prev);
     setHistTick(function (n) {
       return n + 1;
@@ -11550,6 +13479,12 @@ function App() {
   };
   const deleteOrder = id => {
     var prev = orders;
+    var ped = prev.find(o => o.id === id);
+    if (ped) registrarCambios([{
+      tipo: "cancelacion",
+      cliente: nombreDe(ped.clientId),
+      detalle: ["Eliminó el pedido del " + ped.date + ": " + (ped.items || []).map(i => i.desc).join(", ")]
+    }]);
     saveOrders(prev.filter(o => o.id !== id), prev);
     notify("Pedido eliminado", "err");
   };
@@ -11562,6 +13497,10 @@ function App() {
       ...v,
       createdAt: today()
     }], prev);
+    registrarCambios([{
+      tipo: "otros",
+      detalle: ["Creó el viaje " + v.name + " (llegada " + v.fecha + ")"]
+    }]);
     notify("✓ Viaje creado");
   };
   const updateViaje = (id, patch) => {
@@ -11573,6 +13512,10 @@ function App() {
   };
   const deleteViaje = id => {
     var prev = viajes;
+    registrarCambios([{
+      tipo: "cancelacion",
+      detalle: ["Eliminó el viaje " + ((prev.find(v => v.id === id) || {}).name || "")]
+    }]);
     saveViajes(prev.filter(v => v.id !== id), prev);
     notify("Viaje eliminado", "err");
   };
@@ -11638,7 +13581,17 @@ function App() {
       notify("No se pudo buscar actualizaciones", "err");
     });
   };
+  const nuevosAjenos = historial.filter(h => h.pc !== ID_PC && h.ts > vistoHasta).length;
   const navTo = view => {
+    if (showCambios && view !== "cambios") {
+      var visto = Math.max(vistoHasta, historial.length ? historial[0].ts : 0);
+      setVistoHasta(visto);
+      try {
+        localStorage.setItem("gadigital_cambios_visto", String(visto));
+      } catch (e) {}
+    }
+    setShowCambios(view === "cambios");
+    setShowCobros(view === "cobros");
     setShowPlanilla(view === "planilla");
     setShowViajes(view === "viajes");
     setShowCatalogo(view === "catalogo");
@@ -11705,7 +13658,9 @@ function App() {
     style: {
       display: "flex",
       alignItems: "center",
-      gap: 8
+      gap: 8,
+      flexWrap: "wrap",
+      justifyContent: "flex-end"
     }
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => navTo("clientes"),
@@ -11755,7 +13710,7 @@ function App() {
       alignItems: "center",
       gap: 5
     }
-  }, "✈️ ", showViajes ? "Ver clientas" : "Cierres / Viajes"), /*#__PURE__*/React.createElement("button", {
+  }, "✈️ ", showViajes ? "Ver clientas" : "Viajes"), /*#__PURE__*/React.createElement("button", {
     onClick: () => navTo(showCuentas ? "clientes" : "finanzas"),
     style: {
       background: showCuentas ? "rgba(34,197,94,0.2)" : "rgba(255,255,255,0.05)",
@@ -11771,7 +13726,31 @@ function App() {
       alignItems: "center",
       gap: 5
     }
-  }, "💰 ", showCuentas ? "Ver clientas" : "Finanzas"), /*#__PURE__*/React.createElement("button", {
+  }, "📅 ", showCuentas ? "Ver clientas" : "Cierres mensuales"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => navTo(showCobros ? "clientes" : "cobros"),
+    style: {
+      background: showCobros ? "rgba(251,191,36,0.18)" : "rgba(255,255,255,0.05)",
+      border: showCobros ? "1px solid rgba(251,191,36,0.4)" : "1px solid rgba(255,255,255,0.08)",
+      borderRadius: 8,
+      padding: "6px 12px",
+      cursor: "pointer",
+      color: showCobros ? "#fbbf24" : "#94a3b8",
+      fontFamily: "'Sora',sans-serif",
+      fontSize: 11,
+      fontWeight: 600,
+      display: "flex",
+      alignItems: "center",
+      gap: 5
+    }
+  }, "💵 ", showCobros ? "Ver clientas" : "Cobros", !showCobros && cobrosSinCuenta > 0 && /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: "#fbbf24",
+      color: "#1c1917",
+      borderRadius: 20,
+      padding: "1px 7px",
+      fontSize: 10
+    }
+  }, cobrosSinCuenta)), /*#__PURE__*/React.createElement("button", {
     onClick: () => navTo(showCatalogo ? "clientes" : "catalogo"),
     style: {
       background: showCatalogo ? "rgba(99,102,241,0.2)" : "rgba(255,255,255,0.05)",
@@ -11788,6 +13767,30 @@ function App() {
       gap: 5
     }
   }, "📦 ", showCatalogo ? "Ver clientas" : "Lista envíos"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => navTo(showCambios ? "clientes" : "cambios"),
+    style: {
+      background: showCambios ? "rgba(99,102,241,0.2)" : "rgba(255,255,255,0.05)",
+      border: showCambios || nuevosAjenos ? "1px solid rgba(99,102,241,0.5)" : "1px solid rgba(255,255,255,0.08)",
+      borderRadius: 8,
+      padding: "6px 12px",
+      cursor: "pointer",
+      color: showCambios || nuevosAjenos ? "#a5b4fc" : "#94a3b8",
+      fontFamily: "'Sora',sans-serif",
+      fontSize: 11,
+      fontWeight: 600,
+      display: "flex",
+      alignItems: "center",
+      gap: 5
+    }
+  }, "🕘 ", showCambios ? "Ver clientas" : "Cambios", !showCambios && nuevosAjenos > 0 && /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: "#6366f1",
+      color: "#fff",
+      borderRadius: 20,
+      padding: "1px 7px",
+      fontSize: 10
+    }
+  }, nuevosAjenos)), /*#__PURE__*/React.createElement("button", {
     onClick: () => navTo(showOpciones ? "clientes" : "opciones"),
     style: {
       background: showOpciones ? "rgba(148,163,184,0.2)" : "rgba(255,255,255,0.05)",
@@ -11978,7 +13981,38 @@ function App() {
       margin: "0 auto",
       padding: showPlanilla || showViajes || showCatalogo ? "20px 32px" : "20px 32px"
     }
-  }, showOpciones ? /*#__PURE__*/React.createElement(OpcionesView, null) : showPlanilla ? /*#__PURE__*/React.createElement(PlanillaView, {
+  }, showOpciones ? /*#__PURE__*/React.createElement(OpcionesView, null) : showCobros ? /*#__PURE__*/React.createElement(CobrosView, {
+    cobros: cobros,
+    finanzas: finanzas,
+    desde: desdeCobros,
+    onDesde: f => {
+      var ps = toArr(finanzas.parametros).filter(p => p.id !== "control");
+      saveFinanzas({
+        ...finanzas,
+        parametros: [...ps, {
+          id: "control",
+          desde: f
+        }]
+      });
+    },
+    onAsociar: l => setAsociando({
+      cobros: l,
+      pago: false
+    }),
+    onQuitarCobro: c => saveFinanzas({
+      ...finanzas,
+      movimientos: quitarCobro(toArr(finanzas.movimientos), c)
+    }),
+    onMovimientos: m => saveFinanzas({
+      ...finanzas,
+      movimientos: m
+    })
+  }) : showCambios ? /*#__PURE__*/React.createElement(CambiosView, {
+    historial: historial,
+    error: historialError,
+    vistoHasta: vistoHasta,
+    onCambiarNombre: () => setPedirNombre(true)
+  }) : showPlanilla ? /*#__PURE__*/React.createElement(PlanillaView, {
     clients: clients,
     orders: orders,
     onUpdateOrder: updateOrder,
@@ -11992,16 +14026,21 @@ function App() {
     onDeleteViaje: deleteViaje,
     onUpdateOrder: updateOrder,
     finanzas: finanzas,
-    onSaveFinanzas: saveFinanzas
-  }) : showCuentas ? /*#__PURE__*/React.createElement(FinanzasView, {
+    onSaveFinanzas: saveFinanzas,
+    onIrCierres: () => navTo("finanzas"),
+    onPago: pedirPago
+  }) : showCuentas ? /*#__PURE__*/React.createElement(CierresView, {
     finanzas: finanzas,
     onSave: saveFinanzas,
     clients: clients,
-    orders: orders
+    orders: orders,
+    viajes: viajes,
+    onUpdateOrder: updateOrder
   }) : showCatalogo ? /*#__PURE__*/React.createElement(ListaEnviosView, {
     clients: clients,
     orders: orders,
-    onUpdateOrder: updateOrder
+    onUpdateOrder: updateOrder,
+    onPago: pedirPago
   }) : !selectedClient ? /*#__PURE__*/React.createElement(ClientsList, {
     clients: clients,
     orders: orders,
@@ -12011,13 +14050,41 @@ function App() {
   }) : /*#__PURE__*/React.createElement(ClientDetail, {
     client: selectedClient,
     orders: orders,
+    notify: notify,
+    onPago: pedirPago,
     catalogo: catalogo,
     onBack: () => setSelectedClient(null),
     onAddOrder: () => setShowNewOrder(true),
     onUpdateOrder: updateOrder,
     onDeleteOrder: deleteOrder,
     onPrint: () => setShowRemito(true)
-  })), showNewClient && /*#__PURE__*/React.createElement(NewClientModal, {
+  })), asociando && /*#__PURE__*/React.createElement(AsociarModal, {
+    key: asociando.cobros.map(c => c.key).join(),
+    cobros: asociando.cobros,
+    cobrosTodos: cobros,
+    finanzas: finanzas,
+    pago: asociando.pago,
+    onClose: () => setAsociando(null),
+    onDespues: f => {
+      var c = asociando.cobros[0];
+      marcarPago(c.orderId, c.itemId, true, f);
+      setAsociando(null);
+      notify("✓ Pagado. Quedó en Cobros → Sin cuenta");
+    },
+    onConfirm: res => {
+      var c = asociando.cobros[0];
+      if (asociando.pago) marcarPago(c.orderId, c.itemId, true, res.fecha);
+      asociarCobros(asociando.cobros, res);
+      setAsociando(null);
+      notify("✓ Cobro asociado");
+    }
+  }), pedirNombre && /*#__PURE__*/React.createElement(NombreModal, {
+    onSave: n => {
+      setUsuarioPC(n);
+      setPedirNombre(false);
+    },
+    onClose: () => setPedirNombre(false)
+  }), showNewClient && /*#__PURE__*/React.createElement(NewClientModal, {
     onSave: addClient,
     onClose: () => setShowNewClient(false)
   }), showEditClient && selectedClient && /*#__PURE__*/React.createElement(NewClientModal, {

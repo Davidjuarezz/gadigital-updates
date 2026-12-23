@@ -1,5 +1,5 @@
 {
-  "build": 1,
-  "sha256": "045bc6d13f21c3c183c214460e3deb97da54bf7b5d7a23d5b8663390bac623b8",
-  "notes": "Versión inicial con actualizaciones automáticas"
+  "build": 6,
+  "sha256": "eda5a4085dcd5058cf3250e455d1da5870978bdbfa0ec7aff9e806f8af39f8da",
+  "notes": "Cobros por cuenta, cierres mensuales con egresos y listado de cambios"
 }
